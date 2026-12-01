@@ -103,11 +103,25 @@ A new RSVP or contact piece must also be switched off on this link. `tools/test/
 and Mix, on the page and in every pop-up: no RSVP words, no contact names or numbers, no `tel:`, WhatsApp or form links,
 five cards, two FAQs, the Ravals first, the last row centred, and no nav on phones.
 
+## Guest travel dashboard (`/travel`), 1 Dec 2026
+
+**https://riya-hemang-invite.vercel.app/travel** is the family's planning page, not for guests: who arrives and leaves when
+(check-in and check-out bar charts with filters), rooms, the 56-seat bus at Nadiad station, and a room planner. Nothing on the
+invite links to it. Hemang wanted it here so his brother could open it on an iPhone without Claude (the private Claude artifact
+can only be shared inside Hemang's work organization). **It has no password, by Hemang's choice**: anyone who opens `/travel` sees every guest's
+name, travel and room. The room planner saves only in that phone's browser, so plans aren't shared between people.
+
+- `travel.html` (repo root; `cleanUrls` serves it at `/travel`) is generated: don't edit it. Its source is `guest-travel/`
+  (`template.html`, `build.py`, `extract_raw.py`), which `.git/info/exclude` keeps out of the repo.
+- When the RSVP tracker changes: `cd guest-travel` and `python -I build.py "<path to the tracker .xlsx>"`. It writes
+  `guest-travel/index.html`, `guest-travel/artifact.html` (the private Claude artifact) and `travel.html`. Commit and push
+  `travel.html` only.
+
 ## Repo, hosting, preview
 
 - Repo: `HarshilForWork/riya-hemang-invite` (**private**, branch `main`), remote `git@github-personal:HarshilForWork/riya-hemang-invite.git` on Hemang's Mac (`https://github.com/HarshilForWork/riya-hemang-invite` on the Windows laptop), local git identity `HarshilForwork` (as on the main site; never the global work identity). Created 18 Nov 2026.
 - Live: **https://riya-hemang-invite.vercel.app**, a Vercel project Hemang imported himself (preset Other, no build command). Every push to `main` deploys. `vercel.json`, `robots.txt` and `.vercelignore` are the main site's (noindex; docs, tools and Markdown files are not served).
-- Preview locally: `python tools/serve.py 5182` (http.server plus the `/riya` rewrite; plain `python3 -m http.server 5182` works for `/` only). Then open http://localhost:5182/?lang=en and Riya's link http://localhost:5182/riya?lang=en.
+- Preview locally: `python tools/serve.py 5182` (http.server plus the `/riya`, `/riyaguests` and `/travel` routes; plain `python3 -m http.server 5182` works for `/` only). Then open http://localhost:5182/?lang=en and Riya's link http://localhost:5182/riya?lang=en.
 - Cache-busting: `styles.css?v=19`, `app.js?v=20` in `index.html` as of 19 Nov 2026. Bump on every change.
 
 ## Keeping it in step with the main site

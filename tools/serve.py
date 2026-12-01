@@ -3,7 +3,8 @@
     python tools/serve.py [port]      (default 5182; works from any folder)
 
 Like on Vercel, /riya and /riyaguests serve index.html (Riya's links: /riya has her family as the contacts,
-/riyaguests has no RSVP and no contacts), and a trailing slash redirects (/riya/ to /riya)
+/riyaguests has no RSVP and no contacts), /travel serves travel.html (the family's guest travel
+dashboard; Vercel does this through "cleanUrls"), and a trailing slash redirects (/riya/ to /riya)
 (vercel.json has "trailingSlash": false). Everything else is plain http.server.
 """
 import functools
@@ -13,7 +14,8 @@ import sys
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REWRITES = {"/riya": "/index.html", "/riyaguests": "/index.html"}  # keep in step with "rewrites" in vercel.json
+REWRITES = {"/riya": "/index.html", "/riyaguests": "/index.html",  # keep in step with "rewrites" in vercel.json
+            "/travel": "/travel.html"}                              # Vercel's "cleanUrls" does this one
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

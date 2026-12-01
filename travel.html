@@ -1,0 +1,1766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Wedding Guest Travel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap">
+<style>
+/* Two views on the hash: #guests (default) and #plan.
+   Guests: summary tiles, check-in | check-out bar charts on one scale, arrivals | departures lists,
+   rooms, gaps, the full table, then tickets and trains. Filters stick to the top on wide screens.
+   Plan: the station bus check against the seat count, then the room planner (families on the left,
+   room blocks on the right; stacks to one column on phones).
+   Palette and type follow the invite site (cream, brown accent, Instrument Serif + Sans).
+   Travel mode colours were checked with the dataviz palette validator on both surfaces;
+   the two uncertain modes are hatched so they never rely on colour alone. */
+:root {
+  --bg: #fcf7ed;
+  --surface: #fffcf6;
+  --sunk: #f2e9d7;
+  --ink: #2f241b;
+  --muted: #76614d;
+  --line: rgba(47, 36, 27, 0.14);
+  --accent: #8a5a2b;
+  --on-accent: #fff9f1;
+  --train: #2f6fc0;
+  --car: #d9622b;
+  --unknown: #8c8279;
+  --warn: #9a5b0c;
+  --warn-bg: #f8e8cb;
+  --ok: #2e7d4f;
+  --ok-bg: #e2f0e6;
+  --bad: #b3261e;
+  --bad-bg: #f9e0dd;
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c1814; --surface: #25201b; --sunk: #312a23; --ink: #f0e7db; --muted: #b8a691;
+    --line: rgba(240, 231, 219, 0.13); --accent: #dca86f; --on-accent: #1c1814;
+    --train: #4a86d8; --car: #d9622b; --unknown: #8a8076;
+    --warn: #ebb35e; --warn-bg: #3a2c16; --ok: #6cc08b; --ok-bg: #1d3125; --bad: #f28b82; --bad-bg: #3d211e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1c1814; --surface: #25201b; --sunk: #312a23; --ink: #f0e7db; --muted: #b8a691;
+  --line: rgba(240, 231, 219, 0.13); --accent: #dca86f; --on-accent: #1c1814;
+  --train: #4a86d8; --car: #d9622b; --unknown: #8a8076;
+  --warn: #ebb35e; --warn-bg: #3a2c16; --ok: #6cc08b; --ok-bg: #1d3125; --bad: #f28b82; --bad-bg: #3d211e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gt-wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.gt-top { padding-block: 32px 14px; }
+.gt-eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.gt-top h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 6vw, 3.5rem); line-height: 1.02; margin: 6px 0 8px; text-wrap: balance; }
+.gt-sub { color: var(--muted); max-width: 70ch; margin: 0; }
+
+.gt-filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-block: 1px solid var(--line); }
+.gt-filters-in { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding-block: 10px; }
+.gt-fgroup { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gt-flabel { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-right: 2px; }
+.gt-chip { font: inherit; font-size: 13px; line-height: 1.3; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.gt-chip:hover { border-color: var(--muted); }
+.gt-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.gt-chip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.gt-chip[aria-pressed="true"] .n { color: inherit; opacity: 0.7; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.sw { width: 16px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.m-train { background: var(--train); }
+.m-car { background: var(--car); }
+.m-maybe { background: var(--car); background: repeating-linear-gradient(135deg, var(--car) 0 2px, color-mix(in srgb, var(--car) 28%, var(--surface)) 2px 4.5px); }
+.m-unknown { background: var(--unknown); background: repeating-linear-gradient(135deg, var(--unknown) 0 2px, color-mix(in srgb, var(--unknown) 25%, var(--surface)) 2px 4.5px); }
+.hb-maybe { fill: var(--surface); fill: color-mix(in srgb, var(--car) 28%, var(--surface)); }
+.hf-maybe { fill: var(--car); }
+.hb-unknown { fill: var(--surface); fill: color-mix(in srgb, var(--unknown) 25%, var(--surface)); }
+.hf-unknown { fill: var(--unknown); }
+.gt-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.gt-search { font: inherit; font-size: 13px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); width: 180px; max-width: 100%; }
+.gt-reset { font: inherit; font-size: 13px; background: none; border: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 2px; }
+.gt-showing { font-size: 13px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .gt-filters { position: static; }
+  .gt-showing { margin-left: 0; width: 100%; }
+}
+
+.gt-sec { padding-block: 30px; border-top: 1px solid var(--line); scroll-margin-top: 104px; }
+@media (max-width: 760px) { .gt-sec { scroll-margin-top: 12px; } }
+.gt-sec.first { border-top: 0; padding-top: 6px; }
+.gt-sec h2 { font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.1; margin: 0 0 4px; text-wrap: balance; }
+.gt-sec h3 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; line-height: 1.15; margin: 0; }
+.gt-lede { color: var(--muted); margin: 0 0 16px; max-width: 72ch; }
+.gt-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; max-width: 80ch; }
+.gt-empty { color: var(--muted); font-style: italic; margin: 8px 0; }
+
+.gt-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+@media (max-width: 720px) { .gt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gt-tile { padding: 14px 12px 16px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.gt-tile b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gt-tile .l { display: block; font-size: 14px; margin-top: 6px; }
+.gt-tile .s { display: block; font-size: 12.5px; color: var(--muted); }
+.gt-tile.warn b { color: var(--warn); }
+
+.gt-fig { margin: 0; min-width: 0; }
+.gt-fig h3 { margin-bottom: 6px; }
+.gt-chart { width: 100%; }
+.gt-chart svg { display: block; overflow: visible; font-family: var(--sans); }
+.gt-chart .grid { stroke: var(--line); stroke-width: 1; }
+.gt-chart .base { stroke: var(--muted); stroke-opacity: 0.55; stroke-width: 1; }
+.gt-chart .axis { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.gt-chart .xt { fill: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gt-chart .xd { fill: var(--muted); font-size: 11px; }
+.gt-chart .xt.none { fill: var(--warn); font-weight: 500; }
+.gt-chart .lbl { fill: var(--ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gt-chart .div { stroke: var(--muted); stroke-opacity: 0.5; stroke-dasharray: 3 4; }
+.gt-chart .ref { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.gt-chart .ref-l { fill: var(--ink); font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.gt-chart .hit { fill: var(--ink); fill-opacity: 0; }
+.gt-chart .hit:hover { fill-opacity: 0.045; }
+.gt-legend .ln { width: 18px; height: 0; border-top: 2px dashed var(--ink); display: inline-block; }
+
+.gt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 0 0 18px; }
+.gt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.gt-two { display: grid; grid-template-columns: 1fr; gap: 32px 56px; }
+@media (min-width: 900px) { .gt-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.gt-two > * { min-width: 0; }
+
+.gt-slot { padding-block: 14px 16px; border-top: 1px solid var(--line); display: grid; gap: 9px; }
+.gt-slot-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.gt-when { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gt-day { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.gt-time { font-family: var(--serif); font-size: 1.8rem; line-height: 1; }
+.gt-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gt-count b { font-family: var(--serif); font-weight: 400; font-size: 1.8rem; line-height: 1; color: var(--ink); margin-right: 4px; }
+.gt-slot.unset .gt-time { color: var(--warn); font-size: 1.35rem; }
+.gt-bar { display: flex; height: 12px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
+.gt-bar i { display: block; height: 100%; box-shadow: inset -1px 0 0 var(--bg); }
+.gt-hint { font-size: 13px; color: var(--muted); margin: 0; }
+.gt-hint b { color: var(--ink); font-weight: 600; }
+.gt-fams { display: flex; flex-wrap: wrap; gap: 5px 6px; }
+.gt-fam { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.3; padding: 3px 8px 3px 7px; border-radius: 4px; background: var(--sunk); }
+.gt-fam .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.gt-rooms { display: grid; grid-template-columns: 1fr; gap: 26px 40px; margin-bottom: 26px; }
+@media (min-width: 900px) { .gt-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.gt-room { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.gt-room .big { font-family: var(--serif); font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gt-room .big small { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-left: 6px; }
+.gt-room p { margin: 0; font-size: 14px; }
+.gt-room .sub { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-top: 4px; }
+
+.gt-issues { display: grid; gap: 10px; }
+.gt-issue { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 11px 14px 12px; border-radius: 0 6px 6px 0; display: grid; gap: 7px; min-width: 0; }
+.gt-issue h4 { margin: 0; font-size: 15px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.gt-issue h4 span { font-weight: 400; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gt-issue p { margin: 0; font-size: 13px; color: var(--muted); }
+.gt-issue .gt-fam { background: var(--surface); }
+.gt-h3gap { margin-top: 26px; margin-bottom: 10px; }
+
+.gt-tablewrap { overflow-x: auto; border-top: 1px solid var(--line); }
+.gt-table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.gt-table th { text-align: left; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); border-bottom: 1px solid var(--line); padding: 0; white-space: nowrap; }
+.gt-table th button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 12px 8px 0; cursor: pointer; text-transform: inherit; letter-spacing: inherit; display: inline-flex; gap: 4px; }
+.gt-table th.plain { padding: 10px 12px 8px 0; }
+.gt-table td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.gt-table .num { text-align: right; }
+.gt-table th.num button { justify-content: flex-end; width: 100%; }
+.gt-table tfoot td { font-weight: 600; border-bottom: 0; }
+.gt-table .blank { color: var(--warn); }
+.gt-table .mode { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#patterns td:nth-child(-n+2), #table td:nth-child(4), #table td:nth-child(5) { white-space: nowrap; }
+
+.gt-tix { display: grid; grid-template-columns: 1fr; gap: 26px 56px; }
+@media (min-width: 900px) { .gt-tix { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.gt-tix > div { min-width: 0; }
+.gt-tix .meta { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.gt-badge { display: inline-block; font-size: 12px; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 1px 7px; margin-top: 6px; }
+.gt-names { columns: 2; column-gap: 28px; padding-left: 1.6em; margin: 10px 0 0; font-size: 14px; }
+@media (max-width: 480px) { .gt-names { columns: 1; } }
+
+.gt-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 32px; margin: 0; }
+.gt-tasks div { min-width: 0; }
+.gt-tasks dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.gt-tasks dd { margin: 2px 0 0; font-size: 15px; }
+
+.gt-foot { padding-block: 26px 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: grid; gap: 8px; }
+.gt-foot p { margin: 0; }
+.gt-load { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.gt-btn { position: relative; font: inherit; font-size: 14px; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.gt-btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gt-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.gt-status.err { color: var(--warn); }
+
+/* view tabs */
+.gt-top.tabs { padding-bottom: 0; }
+.gt-views { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 20px; border-bottom: 1px solid var(--line); }
+.gt-views a { font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; padding: 6px 0 9px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.gt-views a:hover { color: var(--ink); }
+.gt-views a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* status labels: always an icon and words, never colour alone */
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1.3; padding: 3px 10px 3px 6px; border-radius: 999px; }
+.st .ic { font-size: 11px; width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; color: var(--bg); flex: none; }
+.st.ok { color: var(--ok); background: var(--ok-bg); } .st.ok .ic { background: var(--ok); }
+.st.warn { color: var(--warn); background: var(--warn-bg); } .st.warn .ic { background: var(--warn); }
+.st.bad { color: var(--bad); background: var(--bad-bg); } .st.bad .ic { background: var(--bad); }
+
+/* bus */
+.bus-top { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin: 0 0 14px; }
+.bus-verdict { margin: 0; font-size: 15px; max-width: 70ch; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.pl-num { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.pl-num input, .pl-room select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.pl-num input { width: 4.6em; font-size: 14px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+.bus-runs { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 32px; }
+.bus-runs .st { justify-self: start; }
+.bus-runs .gt-slot { align-content: start; }
+
+/* room planner */
+.pl-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 16px; }
+.pl-days { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
+.pl-days button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--muted); padding: 5px 14px; border-radius: 999px; cursor: pointer; }
+.pl-days button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.pl-save { font-size: 13px; color: var(--muted); }
+.pl-save.err { color: var(--warn); }
+.pl-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); margin-bottom: 16px; }
+@media (max-width: 720px) { .pl-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pl-sum .gt-tile b { font-size: 2.2rem; }
+.pl-actions { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 0 0 12px; }
+.pl-btn { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.pl-btn:hover:not(:disabled) { border-color: var(--muted); }
+.pl-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pl-btn.danger { color: var(--bad); border-color: var(--bad); }
+.pl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pl-msg { margin: 0 0 14px; font-size: 14px; background: var(--sunk); border-radius: 6px; padding: 8px 12px; max-width: 80ch; }
+.pl-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 32px; align-items: start; }
+@media (max-width: 979.98px) {
+  /* keep the rooms close by on a phone: the family list scrolls inside its own box */
+  .pl-pool { max-height: 55vh; overflow: auto; border: 1px solid var(--line); padding: 12px; }
+}
+@media (min-width: 980px) {
+  .pl-layout { grid-template-columns: 290px minmax(0, 1fr); }
+  .pl-pool { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; padding-right: 6px; }
+}
+.pl-pool { display: grid; gap: 16px; align-content: start; min-width: 0; border-radius: 8px; }
+.pl-pool.drop { outline: 2px dashed var(--accent); outline-offset: 4px; }
+.pl-pool .pl-hint { margin: 0; font-size: 13px; color: var(--muted); }
+.pl-group h4 { margin: 0 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; display: inline-flex; justify-content: space-between; gap: 8px; width: 100%; }
+.pl-group > p, .pl-group details > p { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); }
+.pl-group summary { cursor: pointer; }
+.pl-group summary h4 { width: calc(100% - 22px); }
+.pl-list { display: grid; gap: 4px; margin-top: 4px; }
+.pl-fam { font: inherit; font-size: 14px; line-height: 1.3; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; }
+.pl-fam:hover:not(:disabled) { border-color: var(--muted); }
+.pl-fam .nm { flex: 1; min-width: 0; }
+.pl-fam .nm small { display: block; font-size: 12px; color: var(--muted); }
+.pl-fam .left { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; text-align: right; }
+.pl-fam .left small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+.pl-fam[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.pl-fam.done { background: transparent; color: var(--muted); }
+.pl-fam.done .left { color: var(--ok); }
+.pl-fam:disabled { cursor: default; }
+.pl-blocks { display: grid; gap: 28px; min-width: 0; }
+.pl-block { display: grid; gap: 12px; min-width: 0; }
+.pl-block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 20px; border-top: 1px solid var(--line); padding-top: 14px; }
+.pl-block-head > div { min-width: 0; }
+.pl-block-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); max-width: 62ch; }
+.pl-place { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.pl-cfg { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--muted); }
+.pl-cfg .pl-num { font-size: 13px; }
+.pl-cfg .pl-num input { width: 4em; font-size: 13px; padding: 3px 6px; }
+.pl-stat { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pl-stat b { color: var(--ink); }
+.pl-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; }
+.pl-room { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 8px 9px 9px; display: grid; gap: 7px; align-content: start; min-width: 0; min-height: 104px; }
+.pl-room.drop { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pl-room.held { background: var(--sunk); }
+.pl-room.over { border-color: var(--bad); }
+.pl-room-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pl-room-head b { font-size: 14px; white-space: nowrap; }
+.pl-room select { font-size: 12px; padding: 2px 3px; }
+.pl-beds { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.pl-beds i { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--muted); opacity: 0.6; }
+.pl-beds i.on { background: var(--accent); border-color: var(--accent); opacity: 1; }
+.pl-beds .pl-free { margin-left: 6px; }
+.pl-free { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pl-free.bad { color: var(--bad); font-weight: 600; }
+.pl-pills { display: grid; gap: 4px; }
+.pl-pill { display: flex; align-items: center; gap: 2px; font-size: 13px; background: var(--sunk); border-radius: 5px; padding: 1px 2px 1px 8px; min-width: 0; }
+.pl-room.held .pl-pill { background: var(--surface); }
+.pl-pill[draggable="true"] { cursor: grab; }
+.pl-pill .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-pill .ct { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 1.4em; text-align: center; }
+.pl-pill button, .pl-hold { font: inherit; color: var(--ink); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.pl-pill button { width: 26px; height: 26px; font-size: 15px; line-height: 1; }
+.pl-pill button:hover:not(:disabled) { background: var(--surface); }
+.pl-pill button:disabled { opacity: 0.3; cursor: default; }
+.pl-put { font: inherit; font-size: 13px; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 5px; padding: 5px 8px; cursor: pointer; text-align: left; }
+.pl-hold { font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; padding: 2px 0; justify-self: start; }
+.pl-hold:disabled { cursor: default; text-decoration: none; }
+.pl-heldnote { font-size: 13px; margin: 0; }
+.pl-issues { margin-top: 26px; }
+.pl-issues .gt-issue .pl-btn { justify-self: start; font-size: 13px; padding: 3px 12px; }
+
+.gt-tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; max-width: 270px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+.gt-tip b { display: block; font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="gt-wrap gt-top tabs">
+  <div class="gt-eyebrow">Riya &amp; Hemang · Nadiad · 26–28 January 2027</div>
+  <h1>Guest travel &amp; stay</h1>
+  <p class="gt-sub" id="src"></p>
+  <nav class="gt-views" aria-label="Views">
+    <a href="#guests" id="tab-guests" aria-current="page">Guests &amp; travel</a>
+    <a href="#plan" id="tab-plan">Rooms &amp; bus planner</a>
+  </nav>
+</header>
+
+<div class="gt-filters" id="filter-bar"><div class="gt-wrap gt-filters-in" id="filters"></div></div>
+
+<main class="gt-wrap" id="view-guests">
+  <section class="gt-sec first" id="summary" aria-label="Summary"><div class="gt-tiles" id="tiles"></div></section>
+
+  <section class="gt-sec" id="in-out">
+    <h2>Check-ins and check-outs</h2>
+    <p class="gt-lede">Guests arriving and leaving at each time in the tracker, split by how they travel. Both charts use the same scale, so bars can be compared across them. Hover or tap a bar for the families.</p>
+    <div class="gt-legend" id="bars-legend"></div>
+    <div class="gt-two">
+      <figure class="gt-fig"><h3>Check-ins</h3><div class="gt-chart" id="chart-in"></div></figure>
+      <figure class="gt-fig"><h3>Check-outs</h3><div class="gt-chart" id="chart-out"></div></figure>
+    </div>
+    <p class="gt-note" id="bars-note"></p>
+  </section>
+
+  <section class="gt-sec" id="movements">
+    <div class="gt-legend" id="legend"></div>
+    <div class="gt-two">
+      <div id="arrivals-col">
+        <h2>Arrivals</h2>
+        <p class="gt-lede">Grouped by check-in date and time.</p>
+        <div id="arrivals"></div>
+      </div>
+      <div id="departures-col">
+        <h2>Departures</h2>
+        <p class="gt-lede">Grouped by check-out date and time.</p>
+        <div id="departures"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gt-sec" id="stays">
+    <h2>Rooms and nights</h2>
+    <p class="gt-lede">Who sleeps in Nadiad each night, from the check-in and check-out dates. Room numbers come from the “Stay on 26th” column.</p>
+    <div class="gt-rooms" id="rooms"></div>
+    <h3 class="gt-h3gap">Length of stay</h3>
+    <div class="gt-tablewrap"><table class="gt-table" id="patterns" style="min-width: 520px"></table></div>
+  </section>
+
+  <section class="gt-sec" id="gaps">
+    <h2>Needs a look</h2>
+    <p class="gt-lede">Blanks and mismatches in the tracker, worth filling in before rooms and pickups are fixed.</p>
+    <div class="gt-issues" id="issues"></div>
+    <h3 class="gt-h3gap">About the sheet itself</h3>
+    <div class="gt-issues" id="sheet-issues"></div>
+  </section>
+
+  <section class="gt-sec" id="families">
+    <h2>All families</h2>
+    <p class="gt-lede">Tap a column heading to sort.</p>
+    <div class="gt-tablewrap"><table class="gt-table" id="table"></table></div>
+  </section>
+
+  <section class="gt-sec" id="tickets">
+    <h2>Tickets booked</h2>
+    <p class="gt-lede">From the ticket list in the workbook. These are named passengers, not families, so the filters don't apply here.</p>
+    <div class="gt-tix" id="tix"></div>
+  </section>
+
+  <section class="gt-sec" id="trains">
+    <h2>Train options in the sheet</h2>
+    <p class="gt-lede">Overnight trains are shown on the day they actually arrive or leave.</p>
+    <div class="gt-tablewrap"><table class="gt-table" id="trains-table" style="min-width: 680px"></table></div>
+    <h3 class="gt-h3gap">Who's handling what</h3>
+    <dl class="gt-tasks" id="tasks"></dl>
+  </section>
+</main>
+
+<main class="gt-wrap" id="view-plan" hidden>
+  <section class="gt-sec first" id="bus">
+    <h2>Bus at the station</h2>
+    <p class="gt-lede">Each bar is one bus trip at Nadiad station: train guests getting off when they arrive, or getting on to go home, at the times in the tracker. Every trip has to fit on one bus. Trips between the venue and Vadtal aren't counted. This uses every family; the filters on the other tab don't apply.</p>
+    <div class="bus-top">
+      <label class="pl-num">Seats on the bus <input type="number" id="bus-seats" min="1" max="200" step="1" value="56" inputmode="numeric"></label>
+      <div class="bus-verdict" id="bus-verdict" aria-live="polite"></div>
+    </div>
+    <div class="gt-legend" id="bus-legend"></div>
+    <div class="gt-chart" id="bus-chart"></div>
+    <div class="bus-runs" id="bus-runs"></div>
+    <p class="gt-note" id="bus-note"></p>
+  </section>
+
+  <section class="gt-sec" id="planner">
+    <h2>Room planner</h2>
+    <p class="gt-lede">Pick a family on the left, then press <b>Put here</b> on a room. On a computer you can also drag families into rooms and drag names between rooms. Use − and + on a name to change how many sleep there.</p>
+    <div class="pl-bar">
+      <div class="pl-days" role="group" aria-label="Day" id="pl-days"></div>
+      <span class="pl-save" id="pl-save" aria-live="polite"></span>
+    </div>
+    <div class="pl-sum gt-tiles" id="pl-sum"></div>
+    <div class="pl-actions" id="pl-actions"></div>
+    <p class="pl-msg" id="pl-msg" aria-live="polite" hidden></p>
+    <div class="pl-layout">
+      <aside class="pl-pool" id="pl-pool" aria-label="Families to place"></aside>
+      <div class="pl-blocks" id="pl-blocks"></div>
+    </div>
+    <div class="pl-issues" id="pl-issues"></div>
+  </section>
+</main>
+
+<footer class="gt-wrap gt-foot">
+  <div class="gt-load">
+    <label class="gt-btn" for="file">Load a newer tracker (.xlsx)<input type="file" id="file" accept=".xlsx,.xlsm,.xls"></label>
+    <span class="gt-status" id="load-status"></span>
+  </div>
+  <p>The file is read inside this page only. Nothing is uploaded.</p>
+</footer>
+
+<svg class="gt-defs" aria-hidden="true" focusable="false"><defs>
+  <pattern id="gt-h-maybe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="hb-maybe"/><rect width="2" height="5" class="hf-maybe"/></pattern>
+  <pattern id="gt-h-unknown" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="hb-unknown"/><rect width="2" height="5" class="hf-unknown"/></pattern>
+</defs></svg>
+<div class="gt-tip" id="tip" hidden></div>
+
+<script type="application/json" id="seed">{"file":"Wedding_Guest_RSVP_Tracker_2027 (2).xlsx","saved":"01 Dec 2026","sheets":[{"name":"Wedding RSVP Tracker","rows":[["Brother's Wedding Guest RSVP & Travel Tracker (Jan 26 - Jan 27, 2027)"],[],["Invitee / Family Name","No. of Guests","Traveling on 26th","Mode of Travel (26th)","Stay on 26th ","Traveling on 27th","Mode of Travel (27th)","Stay Required","Notes / Remarks","Check In Date ","Check in Time","Check Out date","Check out Time"],["Bhimji Bhai",10,"Yes",null,"1,2",null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Shambhu Bapa",2,"Yes",null,3,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Laxmidas",4,"No",null,null,null,"unknown","Yes"],["Vadala family",9,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Borivali",2,"No",null,null,null,"Train","Yes"],["Darshana Fui ",2,"Yes",null,4,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Alpa fui",3,"Yes",null,5,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Anita",4,"Yes",null,6,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Daksha",1,"No",null,null,null,"Train","Yes"],["Vimda",2,"No",null,null,null,"Car/Unknown","Yes"],["Chandra",2,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Sunita",2,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Maiya fui",1,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Shanta Fui",1,"No",null,null,null,"Train","Yes",null,"26th","8.30 PM","28th","7.00 AM"],["Naresh Bhuj",1,"No",null,null,null,"unknown","Yes",null,"27th","10.00 AM"],["Raja",5,"Yes",null,null,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Dipesh",6,"Yes",null,"7,8",null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Bapa",3,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Kalpesh kasturi",2,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Nilesh",4,null,null,null,null,"Train","Yes",null,"27th","5.30 AM","28th","7.00 AM"],["Pradip",4,"No",null,null,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Jyoti",4,"Yes",null,9,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Pary Nanana",8,"No",null,null,null,"Car","No",null,"27th","10.00 AM","27th","11.00 PM"],["Mayuri",4,"Yes",null,10,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Damji Bhai Valley",2,"No",null,null,null,"Car/Unknown","No",null,"27th","10.00 AM"],["papu and bhilad",4,"No",null,null,null,"unknown","Yes"],["Gamai",20,"No",null,null,null,"Car","No","Give one hall room ot them ","27th","10.00 AM","27th","11.00 PM"],["Sureshmama",1,"No",null,null,null,"Unknown","Yes",null,"27th","5.30 AM"],["Sakrimasi",4,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Sakshi, Deena",4,"Yes",null,11,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Hemang friend",20,"No",null,null,null,"unknown","Yes"],["Total Guests",141],[],["Tasks "],[],["Transportation from Station to Venue","Karan / Sumeer "],["Stay at Vadtal","Harish/ Pratham"],["Transportation from Venue to Stay","Pratik/ Harsh "],["Management at Venue ","Harshil/ Shlok"],[],["Train Options for 26th "],["Shatabdi Plus "],[],[],[],[],[],[],[],[],[],[],[],[null,null,null,null,null,"Bombay -- Nadiad "],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"26th January 2027","Gujarat Mail",12901,"Sleeper - 310\n3 AC - 735","Dadar - Evening 9.40 PM","Nadiad - Early Morning 4.08 AM"],[],[],[null,null,null,null,null,"Nadiad -- Bombay"],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"27th January","Gujarat Mail",12092,"3 AC - 785","Nadiad - Night of wedding 11.30 PM","Bandra - Evening 6.15 AM"],["For guests on 27th ",null,null,null,null,"28th January 2027","Gujarat Superfast express",22954,"CC - 655","Nadiad - Morning 7.52 AM","Bandra - Evening 4.04 PM"],["shatabdi plus below option ",null,null,null,null,"28th January 2027","Saurashtra express",19016,"\n3 AC - 735","Nadiad - Morning 8.47 AM","Dadar - 7.20 PM"],[],[],[],[null,null,null,null,null,null,null,"Family"],[],[],[null,null,null,null,null,"Bombay -- Nadiad "],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"26th January 2027","Dee Garibrath",12216,"3 AC - 580","Bandra - Afternoon 12 PM","Nadiad - Evening 5.48 PM"],[null,null,null,null,null,"26th January 2027","Gujarat Mail",12901,"Sleeper - 310\n3 AC - 735","Dadar - Evening 9.40 PM","Nadiad - Early Morning 4.08 AM"],[],[],[null,null,null,null,null,"Nadiad -- Bombay"],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"27th January","Gujarat Mail",12092,"3 AC - 785","Nadiad - Night of wedding 11.30 PM","Bandra - Morning 6.15 AM"],[null,null,null,null,null,"27th January","BVC BDTS SF Express",12972,"3 AC - 785","Nadiad - Post wedding 12.38 AM","Bandra - Morning 8.20 AM"],[null,null,null,null,null,"28th January 2027","Gujarat Superfast express",22954,"CC - 655","Nadiad - Morning 7.52 AM","Bandra - Evening 4.04 PM"],[null,null,null,null,null,"28th January 2027","Saurashtra express",19016,"\n3 AC - 735","Nadiad - Morning 8.47 AM","Dadar - 7.20 PM"],[null,null,null,null,null,"28th January 2027","MMCT Double Decker",12932,"CC-655","Nadiad - Morning 6.17 AM","Mumbai Central - 1.05 PM "],[],[],[],[],[],["Return on 28th for guests "],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],["Another Departure Option for family "]]},{"name":"Sheet1","rows":[[],[],[],[],[],[],[null,null,null,null,null,"tickets",null,"Bombay To Nadiad"],[],[null,null,null,null,null,"Sr. No","Travel Date","train No","Train name","Passenger Name",null,null,"Boarding ","Destination"],[null,null,null,null,null,1,46048,12216,"DEE Garibrath","Chetna praful bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,2,46048,12216,"DEE Garibrath","Harshil Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,3,46048,12216,"DEE Garibrath","Bhimji Damji Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,4,46048,12216,"DEE Garibrath","Saraswatiben Bhimji Bhanushali ",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,5,46048,12216,"DEE Garibrath","Harsh Praful Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,6,46048,12216,"DEE Garibrath","Mayuri Pratap Gajra ",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,7,46048,12216,"DEE Garibrath","Hemang Praful Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,8,46048,12216,"DEE Garibrath","Parvati Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,9,46048,12216,"DEE Garibrath","Nishtha Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,10,46048,12216,"DEE Garibrath","Mayaben Nainsi Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,11,46048,12216,"DEE Garibrath","Pratap Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,12,46048,12216,"DEE Garibrath","Hemlata Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,13,46048,12216,"DEE Garibrath","Jaykumar Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,14,46048,12216,"DEE Garibrath","Dipika Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,15,46048,12216,"DEE Garibrath","Jitendra Sambhulal Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,16,46048,12216,"DEE Garibrath","Shambhuram Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[],[],[null,null,null,null,null,"tickets",null,"Nadiad To Bombay "],[],[null,null,null,null,null,"Sr. No","Travel Date","train No","Train name","Passenger Name",null,null,"Boarding ","Destination"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Chetna praful bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Harshil Mahendra Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Parvati Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Bhimji Damji Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Saraswatiben Bhimji Bhanushali ",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Nishtha Mahendra Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Mayaben Nainsi Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Jitendra Sambhulal Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Shambhuram Bhanushali",null,null,"Nadiad","Mumbai Central"]]}]}</script>
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const YEAR = 2027, MONTH = 0;                 // January 2027
+  const WEDDING = { day: 27, min: 18 * 60 };     // 6:00 PM on 27 Jan (from the invite)
+  const MODE_ORDER = ["Train", "Car", "Car (not confirmed)", "Not known"];
+  // Each mode is one class (HTML swatches, dots, bar segments) and one SVG fill. The two uncertain modes are hatched.
+  const MODE_CLASS = { "Train": "m-train", "Car": "m-car", "Car (not confirmed)": "m-maybe", "Not known": "m-unknown" };
+  const MODE_FILL = { "Train": "var(--train)", "Car": "var(--car)", "Car (not confirmed)": "url(#gt-h-maybe)", "Not known": "url(#gt-h-unknown)" };
+  const modeClass = (m) => MODE_CLASS[m] || "m-unknown";
+  const modeFill = (m) => MODE_FILL[m] || "url(#gt-h-unknown)";
+
+  /* ---------- small helpers ---------- */
+  const norm = (v) => (v == null ? "" : String(v).replace(/\s+/g, " ").trim());
+  const sum = (xs) => xs.reduce((a, x) => a + x.guests, 0);
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const fams = (n) => plural(n, "family", "families");
+  const weekday = (d) => new Date(Date.UTC(YEAR, MONTH, d)).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+  const fmtDay = (d) => `${weekday(d)} ${d} Jan`;
+  function fmtTime(m) {
+    if (m == null) return "time not set";
+    let hr = Math.floor(m / 60) % 24;
+    const mm = m % 60, ap = hr >= 12 ? "PM" : "AM";
+    hr = hr % 12 || 12;
+    return `${hr}:${String(mm).padStart(2, "0")} ${ap}`;
+  }
+  const at = (d, m) => (d - 26) * 1440 + m;     // minutes since midnight starting 26 Jan
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+  const NS = "http://www.w3.org/2000/svg";
+  function s(tag, attrs, text) {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v);
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  /* ---------- tooltip ---------- */
+  const tip = $("#tip");
+  function moveTip(e) {
+    const r = tip.getBoundingClientRect();
+    let x = e.clientX + 14, y = e.clientY + 16;
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 16;
+    tip.style.left = Math.max(8, x) + "px";
+    tip.style.top = Math.max(8, y) + "px";
+  }
+  function bindTip(el, lines) {
+    el.addEventListener("pointerenter", (e) => {
+      const ls = typeof lines === "function" ? lines() : lines;
+      tip.replaceChildren(...ls.map((l, i) => (i === 0 ? h("b", null, l) : h("div", null, l))));
+      tip.hidden = false;
+      moveTip(e);
+    });
+    el.addEventListener("pointermove", moveTip);
+    el.addEventListener("pointerleave", () => { tip.hidden = true; });
+  }
+  addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+  /* ---------- reading the workbook ---------- */
+  function dayOf(v) {
+    if (v == null || v === "") return null;
+    if (typeof v === "number") {
+      if (v > 20000) return new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5).getUTCDate();
+      return v >= 1 && v <= 31 ? Math.round(v) : null;
+    }
+    const m = String(v).match(/(\d{1,2})/);
+    return m ? +m[1] : null;
+  }
+  function ticketDate(v) {
+    if (typeof v === "number" && v > 20000) {
+      const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5);
+      return { day: d.getUTCDate(), year: d.getUTCFullYear() };
+    }
+    const y = norm(v).match(/(20\d\d)/);
+    return { day: dayOf(v), year: y ? +y[1] : null };
+  }
+  function minutesOf(v) {
+    if (v == null || v === "") return null;
+    if (typeof v === "number") { const f = v % 1; return v >= 0 && (v < 1 || f > 0) ? Math.round(f * 1440) % 1440 : null; }
+    const str = String(v).toUpperCase();
+    let m = str.match(/(\d{1,2})(?:\s*[.:]\s*(\d{2}))?\s*([AP])\.?\s*M\b/);
+    if (m) return ((+m[1] % 12) + (m[3] === "P" ? 12 : 0)) * 60 + (+m[2] || 0);
+    m = str.match(/\b(\d{1,2})[.:](\d{2})\b/);
+    return m ? (+m[1] % 24) * 60 + +m[2] : null;
+  }
+  function normMode(v) {
+    const t = norm(v).toLowerCase();
+    if (!t || t === "unknown" || t === "not known") return "Not known";
+    if (t === "train") return "Train";
+    if (t === "car") return "Car";
+    if (t.includes("car") && /unknown|\?/.test(t)) return "Car (not confirmed)";
+    return norm(v).replace(/^./, (c) => c.toUpperCase());
+  }
+  function normYN(v) {
+    const t = norm(v).toLowerCase();
+    if (t === "yes" || t === "y") return "Yes";
+    if (t === "no" || t === "n") return "No";
+    return t ? norm(v) : "Not filled";
+  }
+  const findCol = (cells, re) => cells.findIndex((c) => re.test(c));
+
+  function parseWorkbook(sheets) {
+    const out = { guests: [], tickets: [], trains: [], tasks: [], emptyCols: [], sheetTotal: null, title: "" };
+    for (const sh of sheets) {
+      const R = sh.rows || [];
+      for (let i = 0; i < R.length; i++) {
+        const cells = (R[i] || []).map(norm);
+        const filled = cells.filter(Boolean);
+        if (!filled.length) continue;
+        if (!out.title && filled.length === 1 && /tracker|rsvp/i.test(filled[0])) { out.title = filled[0]; continue; }
+        if (!out.guests.length && findCol(cells, /invitee|family name/i) >= 0 && findCol(cells, /guests/i) >= 0) { i = parseTracker(R, i, cells, out); continue; }
+        if (findCol(cells, /^passenger name$/i) >= 0) { i = parseTickets(R, i, cells, out); continue; }
+        if (findCol(cells, /^train name$/i) >= 0 && findCol(cells, /departure/i) >= 0) { i = parseTrains(R, i, cells, out); continue; }
+        const tc = findCol(cells, /^tasks$/i);
+        if (tc >= 0) { i = parseTasks(R, i, tc, out); continue; }
+      }
+    }
+    const seen = new Set();
+    out.trains = out.trains.filter((t) => { const k = [t.dir, t.depDay, t.no, t.depMin].join("|"); if (seen.has(k)) return false; seen.add(k); return true; });
+    out.trains.sort((a, b) => a.dir.localeCompare(b.dir) * -1 || at(a.depDay ?? 99, a.depMin ?? 0) - at(b.depDay ?? 99, b.depMin ?? 0));
+    return out;
+  }
+
+  function parseTracker(R, hr, cells, out) {
+    const C = {
+      name: findCol(cells, /invitee|family name/i), guests: findCol(cells, /guests/i),
+      t26: findCol(cells, /travel+ing on 26/i), room26: findCol(cells, /stay on 26/i),
+      mode27: findCol(cells, /mode of travel.*27/i), mode26: findCol(cells, /mode of travel.*26/i), mode: findCol(cells, /mode of travel/i),
+      stay: findCol(cells, /stay required/i), notes: findCol(cells, /notes|remarks/i),
+      inDate: findCol(cells, /check\s*-?\s*in\s*date/i), inTime: findCol(cells, /check\s*-?\s*in\s*time/i),
+      outDate: findCol(cells, /check\s*-?\s*out\s*date/i), outTime: findCol(cells, /check\s*-?\s*out\s*time/i),
+    };
+    const get = (row, k) => (C[k] >= 0 ? row[C[k]] : null);
+    const used = new Set();
+    let j = hr + 1, blanks = 0;
+    for (; j < R.length; j++) {
+      const row = R[j] || [];
+      const name = norm(row[C.name]);
+      if (!name) { if (++blanks >= 2) break; continue; }
+      blanks = 0;
+      if (/^total/i.test(name)) { const t = Number(get(row, "guests")); out.sheetTotal = Number.isFinite(t) ? t : null; break; }
+      cells.forEach((c, k) => { if (c && norm(row[k])) used.add(k); });
+      const gRaw = norm(get(row, "guests")), g = Number(gRaw);
+      const modeRaw = norm(get(row, "mode27")) || norm(get(row, "mode26")) || (C.mode27 < 0 && C.mode26 < 0 ? norm(get(row, "mode")) : "");
+      out.guests.push({
+        family: name, guests: gRaw && Number.isFinite(g) ? g : 0, guestsMissing: !gRaw || !Number.isFinite(g),
+        t26: normYN(get(row, "t26")), room26: norm(get(row, "room26")), mode: normMode(modeRaw),
+        stay: normYN(get(row, "stay")), notes: norm(get(row, "notes")),
+        inDay: dayOf(get(row, "inDate")), inMin: minutesOf(get(row, "inTime")),
+        outDay: dayOf(get(row, "outDate")), outMin: minutesOf(get(row, "outTime")),
+      });
+    }
+    out.emptyCols = cells.map((c, k) => (c && k !== C.name && !used.has(k) ? c : null)).filter(Boolean);
+    return j;
+  }
+
+  function parseTickets(R, hr, cells, out) {
+    let dir = "";
+    for (let k = hr - 1; k >= Math.max(0, hr - 5) && !dir; k--) {
+      const t = (R[k] || []).map(norm).join(" ");
+      if (/(bombay|mumbai)\s*to\s*nadiad/i.test(t)) dir = "To Nadiad";
+      else if (/nadiad\s*to\s*(bombay|mumbai)/i.test(t)) dir = "From Nadiad";
+    }
+    const C = { date: findCol(cells, /date/i), no: findCol(cells, /train\s*no/i), train: findCol(cells, /train\s*name/i),
+      name: findCol(cells, /^passenger name$/i), from: findCol(cells, /boarding/i), to: findCol(cells, /destination/i) };
+    let j = hr + 1;
+    for (; j < R.length; j++) {
+      const row = R[j] || [];
+      const name = norm(row[C.name]);
+      if (!name) break;
+      const d = C.date >= 0 ? ticketDate(row[C.date]) : { day: null, year: null };
+      out.tickets.push({ dir: dir || "Direction not stated", day: d.day, year: d.year, no: norm(row[C.no]), train: norm(row[C.train]),
+        name, from: norm(row[C.from]), to: norm(row[C.to]) });
+    }
+    return j;
+  }
+
+  function parseTrains(R, hr, cells, out) {
+    const C = { date: findCol(cells, /^date$/i), name: findCol(cells, /train name/i), no: findCol(cells, /train no/i),
+      cost: findCol(cells, /cost|fare/i), dep: findCol(cells, /departure/i), arr: findCol(cells, /arrival/i) };
+    let j = hr + 1;
+    for (; j < R.length; j++) {
+      const row = R[j] || [];
+      const name = norm(row[C.name]);
+      if (!name) break;
+      const depT = norm(row[C.dep]), arrT = norm(row[C.arr]);
+      const depMin = minutesOf(depT), arrMin = minutesOf(arrT), day = dayOf(row[C.date]);
+      const depAt = depT.split(/\s+[-–]\s+/)[0], arrAt = arrT.split(/\s+[-–]\s+/)[0];
+      const dir = /nadiad/i.test(depAt) ? "From Nadiad" : "To Nadiad";
+      let depDay = day;
+      if (day != null && dir === "From Nadiad" && depMin != null && depMin < 240) depDay = day + 1; // "post wedding 12.38 AM"
+      const arrDay = depDay != null && arrMin != null && depMin != null ? depDay + (arrMin < depMin ? 1 : 0) : null;
+      const cost = C.cost >= 0 && row[C.cost] != null ? String(row[C.cost]).split(/\n+/).map((x) => x.trim()).filter(Boolean).join(" · ") : "";
+      out.trains.push({ dir, name, no: norm(row[C.no]), cost, depAt, arrAt, depDay, depMin, arrDay, arrMin });
+    }
+    return j;
+  }
+
+  function parseTasks(R, hr, c, out) {
+    let j = hr + 1;
+    for (; j < Math.min(R.length, hr + 15); j++) {
+      const row = R[j] || [];
+      const task = norm(row[c]), who = norm(row[c + 1]);
+      if (!task && !who) { if (out.tasks.length) break; continue; }
+      if (task && who) out.tasks.push({ task, who });
+      else break;
+    }
+    return j - 1;
+  }
+
+  /* ---------- state and filters ---------- */
+  const SEED = JSON.parse(document.getElementById("seed").textContent);
+  let D = null, SRC = null, lastList = [];
+  let view = "guests", planDirty = true;
+  const F = { mode: new Set(), arrive: new Set(), leave: new Set(), stay: new Set(), q: "" };
+  const keyIn = (g) => (g.inDay == null ? "none" : String(g.inDay));
+  const keyOut = (g) => (g.outDay == null ? "none" : String(g.outDay));
+  const valueOf = (key, g) => (key === "mode" ? g.mode : key === "stay" ? g.stay : key === "arrive" ? keyIn(g) : keyOut(g));
+  const passes = (g) =>
+    (!F.mode.size || F.mode.has(g.mode)) && (!F.stay.size || F.stay.has(g.stay)) &&
+    (!F.arrive.size || F.arrive.has(keyIn(g))) && (!F.leave.size || F.leave.has(keyOut(g))) &&
+    (!F.q || g.family.toLowerCase().includes(F.q));
+  const modesIn = (list) => {
+    const present = new Set(list.map((g) => g.mode));
+    return [...MODE_ORDER.filter((m) => present.has(m)), ...[...present].filter((m) => !MODE_ORDER.includes(m)).sort()];
+  };
+  const dayKeys = (list, key) => {
+    const ks = [...new Set(list.map(key))];
+    return [...ks.filter((k) => k !== "none").sort((a, b) => a - b), ...ks.filter((k) => k === "none")];
+  };
+  const dayLabel = (k) => (k === "none" ? "Not set" : `${k} Jan`);
+
+  function renderFilters() {
+    const box = $("#filters");
+    const all = D.guests;
+    const group = (label, key, values, labelOf, dotOf) => {
+      const g = h("div", { class: "gt-fgroup", role: "group", "aria-label": label }, h("span", { class: "gt-flabel" }, label));
+      for (const v of values) {
+        const n = sum(all.filter((x) => valueOf(key, x) === v));
+        const b = h("button", { type: "button", class: "gt-chip", "aria-pressed": String(F[key].has(v)) },
+          dotOf ? h("span", { class: "dot " + dotOf(v) }) : null, labelOf(v), h("span", { class: "n" }, n));
+        b.addEventListener("click", () => {
+          if (F[key].has(v)) F[key].delete(v); else F[key].add(v);
+          b.setAttribute("aria-pressed", String(F[key].has(v)));
+          renderAll();
+        });
+        bindTip(b, [`${labelOf(v)}: ${n} guests`, F[key].size ? "Click to add or remove from the filter" : "Click to show only these"]);
+        g.append(b);
+      }
+      return g;
+    };
+    const stays = ["Yes", "No", "Not filled"];
+    const stayVals = [...stays.filter((v) => all.some((g) => g.stay === v)), ...[...new Set(all.map((g) => g.stay))].filter((v) => !stays.includes(v))];
+    const search = h("input", { type: "search", id: "q", class: "gt-search", placeholder: "Find a family", "aria-label": "Find a family", value: F.q });
+    search.addEventListener("input", () => { F.q = search.value.trim().toLowerCase(); renderAll(); });
+    const reset = h("button", { type: "button", class: "gt-reset", id: "reset" }, "Clear filters");
+    reset.addEventListener("click", () => { for (const k of ["mode", "arrive", "leave", "stay"]) F[k].clear(); F.q = ""; renderFilters(); renderAll(); });
+    box.replaceChildren(
+      group("Travel", "mode", modesIn(all), (v) => v, modeClass),
+      group("Arrives", "arrive", dayKeys(all, keyIn), dayLabel),
+      group("Leaves", "leave", dayKeys(all, keyOut), dayLabel),
+      group("Stay needed", "stay", stayVals, (v) => v),
+      h("div", { class: "gt-fgroup" }, search, reset),
+      h("span", { class: "gt-showing", id: "showing", "aria-live": "polite" }),
+    );
+  }
+
+  /* ---------- sections ---------- */
+  function famChip(g, extra) {
+    const el = h("span", { class: "gt-fam", tabindex: "0" }, h("span", { class: "dot " + modeClass(g.mode) }), g.family, h("span", { class: "n" }, g.guestsMissing ? "?" : g.guests));
+    bindTip(el, () => [
+      `${g.family} · ${g.guestsMissing ? "guest count missing" : plural(g.guests, "guest", "guests")}`,
+      `Travel: ${g.mode}`,
+      `Arrives: ${g.inDay == null ? "not set" : `${fmtDay(g.inDay)}, ${fmtTime(g.inMin)}`}`,
+      `Leaves: ${g.outDay == null ? "not set" : `${fmtDay(g.outDay)}, ${fmtTime(g.outMin)}`}`,
+      `Stay needed: ${g.stay}${g.room26 ? ` · room ${g.room26} on the 26th` : ""}`,
+      ...(g.notes ? [`Note: ${g.notes}`] : []),
+      ...(extra || []),
+    ]);
+    return el;
+  }
+
+  function renderTiles(L) {
+    const tile = (n, label, sub, warn) => h("div", { class: "gt-tile" + (warn && n ? " warn" : "") }, h("b", null, n), h("span", { class: "l" }, label), h("span", { class: "s" }, sub));
+    const part = (f) => L.filter(f);
+    const tiles = [tile(sum(L), "guests", fams(L.length))];
+    const stay = part((g) => g.stay === "Yes");
+    tiles.push(tile(sum(stay), "need a stay", fams(stay.length)));
+    for (const k of dayKeys(L, keyIn).filter((k) => k !== "none")) { const p = part((g) => keyIn(g) === k); tiles.push(tile(sum(p), `arrive ${fmtDay(+k)}`, fams(p.length))); }
+    for (const k of dayKeys(L, keyOut).filter((k) => k !== "none")) { const p = part((g) => keyOut(g) === k); tiles.push(tile(sum(p), `leave ${fmtDay(+k)}`, fams(p.length))); }
+    const noIn = part((g) => g.inDay == null), noOut = part((g) => g.outDay == null);
+    tiles.push(tile(sum(noIn), "no arrival date yet", fams(noIn.length), true));
+    tiles.push(tile(sum(noOut), "no departure date yet", fams(noOut.length), true));
+    $("#tiles").replaceChildren(...tiles);
+  }
+
+  function niceStep(raw) {
+    const mag = 10 ** Math.floor(Math.log10(raw));
+    for (const k of [1, 2, 2.5, 5, 10]) if (k * mag >= raw) return k * mag;
+    return 10 * mag;
+  }
+
+  /* ---------- check-in and check-out bars ---------- */
+  const legendItems = (modes) => modes.map((m) => h("span", null, h("span", { class: "sw " + modeClass(m) }), m));
+
+  function roundTop(x, y, w, hh, r) {
+    r = Math.max(0, Math.min(r, w / 2, hh));
+    return `M${x},${y + hh}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + hh}Z`;
+  }
+
+  // Stacked columns on a scale the caller shares between charts.
+  // cols: [{ t1, t2, t3?, none?, total, segs: [{ mode, n }] (bottom first), tip: [lines] }]
+  // o: { top, step, slots (column count that sets the bar width), height?, ref?: { v, label }, label }
+  function columnChart(el, cols, o) {
+    const W = Math.max(260, Math.round(el.clientWidth || 600));
+    const three = cols.some((c) => c.t3);
+    const M = { t: 26, r: 6, b: three ? 60 : 44, l: 32 };
+    const H = o.height || 250;
+    const iw = W - M.l - M.r, ih = H - M.t - M.b;
+    const y = (v) => M.t + ih - (v / o.top) * ih;
+    const band = iw / cols.length;
+    const bw = Math.max(10, Math.min(46, (iw / Math.max(o.slots, cols.length)) * 0.58));
+    const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.label });
+    for (let v = 0; v <= o.top + 1e-9; v += o.step) {
+      svg.append(s("line", { class: v === 0 ? "base" : "grid", x1: M.l, x2: W - M.r, y1: y(v), y2: y(v) }));
+      svg.append(s("text", { class: "axis", x: M.l - 8, y: y(v) + 4, "text-anchor": "end" }, v));
+    }
+    const hits = [];
+    cols.forEach((c, i) => {
+      const x = M.l + band * i, cx = x + band / 2, x0 = cx - bw / 2;
+      if (c.none && i > 0) svg.append(s("line", { class: "div", x1: x, x2: x, y1: M.t - 8, y2: H - 4 }));
+      const drawn = c.segs.filter((sg) => sg.n > 0);
+      let acc = 0;
+      drawn.forEach((sg, j) => {
+        const bottom = y(acc) - (j ? 2 : 0);          // 2px gap between stacked segments
+        acc += sg.n;
+        const hh = Math.max(1.5, bottom - y(acc));
+        const style = `fill:${modeFill(sg.mode)}`;
+        svg.append(j === drawn.length - 1
+          ? s("path", { d: roundTop(x0, bottom - hh, bw, hh, 4), style })
+          : s("rect", { x: x0, y: bottom - hh, width: bw, height: hh, style }));
+      });
+      if (c.total) svg.append(s("text", { class: "lbl", x: cx, y: y(c.total) - 7, "text-anchor": "middle" }, c.total));
+      const ty = H - M.b + 18;
+      const t1 = band < 66 ? c.t1.replace(":00", "").replace(" ", "") : c.t1;   // "10:00 AM" -> "10AM" when columns are narrow
+      svg.append(s("text", { class: "xt" + (c.none ? " none" : ""), x: cx, y: ty, "text-anchor": "middle" }, t1));
+      svg.append(s("text", { class: "xd", x: cx, y: ty + 15, "text-anchor": "middle" }, c.t2));
+      if (c.t3) svg.append(s("text", { class: "xd", x: cx, y: ty + 30, "text-anchor": "middle" }, c.t3));
+      const hit = s("rect", { class: "hit", x, y: M.t - 12, width: band, height: H - M.t + 8 });
+      bindTip(hit, c.tip);
+      hits.push(hit);
+    });
+    if (o.ref) {
+      const yy = y(o.ref.v);
+      svg.append(s("line", { class: "ref", x1: M.l, x2: W - M.r, y1: yy, y2: yy }));
+      svg.append(s("text", { class: "ref-l", x: W - M.r, y: yy - 6, "text-anchor": "end" }, o.ref.label));
+    }
+    svg.append(...hits);
+    el.replaceChildren(svg);
+  }
+
+  function slotCols(S, which) {
+    return S.map((sl) => {
+      const none = sl.day == null, modes = modesIn(sl.fam);
+      const by = (m) => sum(sl.fam.filter((g) => g.mode === m));
+      const total = sum(sl.fam);
+      const fs = sl.fam.slice().sort((a, b) => b.guests - a.guests);
+      const names = fs.slice(0, 10).map((g) => `${g.family} (${g.guestsMissing ? "?" : g.guests})`).join(", ") + (fs.length > 10 ? `, and ${fs.length - 10} more` : "");
+      const when = none ? `No ${which === "in" ? "check-in" : "check-out"} date yet` : `${fmtDay(sl.day)}, ${fmtTime(sl.min)}`;
+      return {
+        none, total, day: sl.day, min: sl.min,
+        t1: none ? "No date" : sl.min == null ? "Time?" : fmtTime(sl.min),
+        t2: none ? "yet" : `${weekday(sl.day)} ${sl.day}`,
+        segs: modes.map((m) => ({ mode: m, n: by(m) })),
+        tip: [`${when} · ${plural(total, "guest", "guests")}`, modes.map((m) => `${m} ${by(m)}`).join(" · "), names],
+      };
+    });
+  }
+
+  function renderBars(L) {
+    const A = slotCols(slotsOf(L, "in"), "in"), B = slotCols(slotsOf(L, "out"), "out");
+    const max = Math.max(1, ...A.map((c) => c.total), ...B.map((c) => c.total));
+    const step = niceStep(max / 4), top = Math.ceil(max / step) * step;
+    const slots = Math.max(A.length, B.length, 3);
+    $("#bars-legend").replaceChildren(...legendItems(modesIn(L)));
+    for (const [el, cols, name] of [[$("#chart-in"), A, "Check-ins"], [$("#chart-out"), B, "Check-outs"]]) {
+      if (!cols.length) { el.replaceChildren(h("p", { class: "gt-empty" }, "No families match these filters.")); continue; }
+      columnChart(el, cols, { top, step, slots, label: `${name}: ` + cols.map((c) => `${c.t1} ${c.t2}, ${c.total} guests`).join("; ") });
+    }
+    const peak = (cols) => cols.filter((c) => !c.none).sort((a, b) => b.total - a.total)[0];
+    const pi = peak(A), po = peak(B);
+    const noIn = sum(L.filter((g) => g.inDay == null)), noOut = sum(L.filter((g) => g.outDay == null));
+    const bits = [];
+    if (pi) bits.push(`Busiest check-in: ${pi.total} guests, ${fmtDay(pi.day)} at ${fmtTime(pi.min)}.`);
+    if (po) bits.push(`Busiest check-out: ${po.total} guests, ${fmtDay(po.day)} at ${fmtTime(po.min)}.`);
+    if (noIn || noOut) bits.push(`${plural(noIn, "guest has", "guests have")} no check-in date yet and ${noOut} no check-out date; they're the last bar in each chart.`);
+    $("#bars-note").textContent = bits.join(" ");
+  }
+
+  function trainsNear(day, min, which) {
+    if (day == null || min == null) return [];
+    const T = at(day, min);
+    return D.trains.filter((t) => which === "in"
+      ? t.dir === "To Nadiad" && t.arrDay != null && Math.abs(at(t.arrDay, t.arrMin) - T) <= 120
+      : t.dir === "From Nadiad" && t.depDay != null && Math.abs(at(t.depDay, t.depMin) - T) <= 120);
+  }
+  const bookedOn = (t) => D.tickets.filter((x) => x.no === t.no && x.dir === t.dir && x.day === t.depDay).length;
+
+  function slotsOf(L, which) {
+    const dk = which === "in" ? "inDay" : "outDay", mk = which === "in" ? "inMin" : "outMin";
+    const m = new Map();
+    for (const g of L) {
+      const k = g[dk] == null ? "none" : `${g[dk]}|${g[mk] ?? ""}`;
+      if (!m.has(k)) m.set(k, { day: g[dk], min: g[dk] == null ? null : g[mk], fam: [] });
+      m.get(k).fam.push(g);
+    }
+    return [...m.values()].sort((a, b) => (a.day == null) - (b.day == null) || a.day - b.day || (a.min ?? 1e4) - (b.min ?? 1e4));
+  }
+
+  function renderSlots(el, S, which, max) {
+    if (!S.length) { el.replaceChildren(h("p", { class: "gt-empty" }, "No families match these filters.")); return; }
+    el.replaceChildren(...S.map((sl) => {
+      const total = sum(sl.fam), byMode = new Map();
+      for (const g of sl.fam) byMode.set(g.mode, (byMode.get(g.mode) || []).concat(g));
+      const unset = sl.day == null;
+      const bar = h("div", { class: "gt-bar", role: "img", "aria-label": [...byMode].map(([m, fs]) => `${m} ${sum(fs)}`).join(", ") });
+      for (const m of modesIn(sl.fam)) {
+        const fs = byMode.get(m), n = sum(fs);
+        const seg = h("i", { class: modeClass(m), style: `width:${(n / max) * 100}%` });
+        bindTip(seg, [`${m}: ${plural(n, "guest", "guests")}`, fams(fs.length)]);
+        bar.append(seg);
+      }
+      const trainGuests = sum(sl.fam.filter((g) => g.mode === "Train"));
+      const hints = trainGuests ? trainsNear(sl.day, sl.min, which).map((t) => {
+        const n = bookedOn(t);
+        return h("p", { class: "gt-hint" }, "Train in the sheet: ", h("b", null, `${t.no} ${t.name}`),
+          which === "in"
+            ? ` reaches ${t.arrAt || "Nadiad"} ${fmtTime(t.arrMin)}${t.arrDay !== sl.day ? ` (${fmtDay(t.arrDay)})` : ""}`
+            : ` leaves ${t.depAt || "Nadiad"} ${fmtTime(t.depMin)}${t.depDay !== sl.day ? ` (${fmtDay(t.depDay)})` : ""}`,
+          n ? ` · ${n} tickets booked` : "");
+      }) : [];
+      const split = modesIn(sl.fam).map((m) => `${m} ${sum(byMode.get(m))}`).join(" · ");
+      return h("div", { class: "gt-slot" + (unset ? " unset" : ""), id: `${which}-${unset ? "unset" : sl.day + "-" + (sl.min ?? "x")}` },
+        h("div", { class: "gt-slot-head" },
+          h("div", { class: "gt-when" },
+            h("span", { class: "gt-time" }, unset ? (which === "in" ? "No check-in date" : "No check-out date") : fmtTime(sl.min)),
+            unset ? null : h("span", { class: "gt-day" }, fmtDay(sl.day))),
+          h("div", { class: "gt-count" }, h("b", null, total), `guests · ${fams(sl.fam.length)}`)),
+        bar,
+        h("p", { class: "gt-hint" }, split),
+        hints,
+        h("div", { class: "gt-fams" }, sl.fam.slice().sort((a, b) => b.guests - a.guests).map((g) => famChip(g))));
+    }));
+  }
+
+  function renderMovements(L) {
+    const A = slotsOf(L, "in"), B = slotsOf(L, "out");
+    const max = Math.max(1, ...A.map((x) => sum(x.fam)), ...B.map((x) => sum(x.fam)));
+    $("#legend").replaceChildren(...legendItems(modesIn(L)));
+    renderSlots($("#arrivals"), A, "in", max);
+    renderSlots($("#departures"), B, "out", max);
+  }
+
+  function renderRooms(L) {
+    const night26 = L.filter((g) => g.inDay != null && g.inDay <= 26 && (g.outDay == null || g.outDay > 26));
+    const withRoom = night26.filter((g) => g.room26), noRoom = night26.filter((g) => !g.room26);
+    const rooms = [...new Set(withRoom.flatMap((g) => g.room26.split(/[^0-9A-Za-z]+/).filter(Boolean)))].sort((a, b) => (+a - +b) || a.localeCompare(b));
+    const sameDay = L.filter((g) => g.inDay != null && g.inDay === g.outDay);
+    const night27 = L.filter((g) => g.inDay != null && g.inDay <= 27 && g.outDay != null && g.outDay > 27);
+    const open27 = L.filter((g) => g.inDay != null && g.inDay <= 27 && g.outDay == null);
+    const chips = (xs) => h("div", { class: "gt-fams" }, xs.slice().sort((a, b) => b.guests - a.guests).map((g) => famChip(g)));
+    const block = (id, title, n, fsN, ...rest) => h("div", { class: "gt-room", id }, h("h3", null, title), h("div", { class: "big" }, n, h("small", null, `guests · ${fams(fsN)}`)), ...rest);
+    $("#rooms").replaceChildren(
+      block("night-26", "Night of 26 Jan", sum(night26), night26.length,
+        withRoom.length ? h("p", null, `Room numbers given to ${fams(withRoom.length)} (${sum(withRoom)} guests): ${rooms.join(", ")}.`) : null,
+        noRoom.length ? [h("div", { class: "sub" }, `No room number yet · ${sum(noRoom)} guests`), chips(noRoom)] : null),
+      block("day-27", "27 Jan, same-day visit", sum(sameDay), sameDay.length,
+        h("p", null, "Arrive and leave on the wedding day, so no night's stay."),
+        sameDay.length ? chips(sameDay) : null,
+        ...sameDay.filter((g) => g.notes).map((g) => h("p", { class: "gt-note" }, `${g.family}: “${g.notes}”`))),
+      block("night-27", "Night of 27 Jan", sum(night27), night27.length,
+        h("p", null, "Staying after the wedding and leaving on the 28th."),
+        night27.length ? chips(night27) : null,
+        open27.length ? [h("div", { class: "sub" }, `Plus ${sum(open27)} guests here by the 27th with no check-out date`), chips(open27)] : null),
+    );
+    // length of stay table
+    const groups = new Map();
+    for (const g of L) {
+      const k = `${g.inDay ?? "x"}|${g.outDay ?? "x"}`;
+      if (!groups.has(k)) groups.set(k, { inDay: g.inDay, outDay: g.outDay, fam: [] });
+      groups.get(k).fam.push(g);
+    }
+    const label = (p) => p.inDay == null ? "No dates yet" : p.outDay == null ? `${fmtDay(p.inDay)} → not set` : p.inDay === p.outDay ? `${fmtDay(p.inDay)} only` : `${fmtDay(p.inDay)} → ${fmtDay(p.outDay)}`;
+    const nights = (p) => p.inDay == null || p.outDay == null ? "—" : p.inDay === p.outDay ? "same day" : plural(p.outDay - p.inDay, "night", "nights");
+    const rows = [...groups.values()].sort((a, b) => (a.inDay == null) - (b.inDay == null) || (a.inDay ?? 0) - (b.inDay ?? 0) || (a.outDay == null) - (b.outDay == null) || (a.outDay ?? 0) - (b.outDay ?? 0));
+    $("#patterns").replaceChildren(
+      h("thead", null, h("tr", null, h("th", { class: "plain" }, "Stay"), h("th", { class: "plain" }, "Nights"), h("th", { class: "plain num" }, "Families"), h("th", { class: "plain num" }, "Guests"), h("th", { class: "plain" }, "Who"))),
+      h("tbody", null, rows.map((p) => h("tr", null, h("td", { class: p.inDay == null || p.outDay == null ? "blank" : null }, label(p)), h("td", null, nights(p)), h("td", { class: "num" }, p.fam.length), h("td", { class: "num" }, sum(p.fam)), h("td", null, p.fam.map((g) => `${g.family} (${g.guests})`).join(", "))))),
+    );
+  }
+
+  function renderIssues(L) {
+    const checks = [
+      ["no-arrival", "No arrival date or time", "Check In Date or Check in Time is blank.", (g) => g.inDay == null || g.inMin == null],
+      ["no-departure", "No departure date or time", "Check Out date or Check out Time is blank.", (g) => g.outDay == null || g.outMin == null],
+      ["no-room", "Arriving on the 26th with no room number", "Checks in on the 26th, but “Stay on 26th” is blank.", (g) => g.inDay === 26 && !g.room26 && g.stay !== "No"],
+      ["t26-mismatch", "“Traveling on 26th” disagrees with the check-in date", "Says No (or is blank) but checks in on the 26th, or says Yes but checks in on another day.", (g) => (g.t26 === "Yes") !== (g.inDay === 26)],
+      ["stay-blank", "“Stay Required” is blank", "Has dates but no Yes or No for a stay.", (g) => g.stay === "Not filled"],
+      ["mode-unknown", "Travel mode not known or not confirmed", "Mode of travel says unknown or Car/Unknown.", (g) => g.mode === "Not known" || g.mode === "Car (not confirmed)"],
+      ["stay-no-overnight", "No stay required, but staying overnight", "“Stay Required” is No, yet check-out is on a later day.", (g) => g.stay === "No" && g.inDay != null && g.outDay != null && g.outDay > g.inDay],
+      ["no-count", "Guest count missing", "No. of Guests is blank or not a number.", (g) => g.guestsMissing],
+    ];
+    const items = checks.map(([id, t, d, f]) => [id, t, d, L.filter(f)]).filter(([, , , xs]) => xs.length);
+    $("#issues").replaceChildren(...(items.length ? items.map(([id, t, d, xs]) => h("div", { class: "gt-issue", id: `issue-${id}` },
+      h("h4", null, t, h("span", null, `${sum(xs)} guests · ${fams(xs.length)}`)), h("p", null, d),
+      h("div", { class: "gt-fams" }, xs.map((g) => famChip(g))))) : [h("p", { class: "gt-empty" }, "Nothing missing for the families shown.")]));
+
+    const sheet = [];
+    if (D.sheetTotal != null && D.sheetTotal !== sum(D.guests)) sheet.push(["total", "Total row doesn't match", `The sheet's Total Guests says ${D.sheetTotal}, but the rows add up to ${sum(D.guests)}.`]);
+    if (D.emptyCols.length) sheet.push(["empty-cols", `${plural(D.emptyCols.length, "column is", "columns are")} empty for every family`, `${D.emptyCols.map((c) => `“${c}”`).join(" and ")}. Travel mode here comes from “Mode of Travel (27th)”.`]);
+    const badYear = D.tickets.filter((t) => t.year != null && t.year !== YEAR);
+    if (badYear.length) sheet.push(["ticket-year", "Ticket dates have the wrong year", `${plural(badYear.length, "ticket row is", "ticket rows are")} dated ${[...new Set(badYear.map((t) => t.year))].join(", ")} instead of ${YEAR}. The day and month look right.`]);
+    const oddReturn = D.tickets.filter((t) => t.dir === "From Nadiad" && t.from && !/nadiad/i.test(t.from));
+    for (const t of oddReturn) sheet.push(["ticket-" + t.name.replace(/\W+/g, "-").toLowerCase(), "Return ticket row looks copied from the outward one", `${t.name}: under Nadiad → Bombay, but boarding says “${t.from}” and destination “${t.to}”.`]);
+    $("#sheet-issues").replaceChildren(...(sheet.length ? sheet.map(([id, t, d]) => h("div", { class: "gt-issue", id: `sheet-${id}` }, h("h4", null, t), h("p", null, d))) : [h("p", { class: "gt-empty" }, "No problems found in the sheet's layout.")]));
+  }
+
+  let sortBy = { k: "in", dir: 1 };
+  function renderTable(L) {
+    const blank = (txt) => h("span", { class: "blank" }, txt);
+    const when = (d, m) => d == null ? blank("not set") : m == null ? [fmtDay(d), ", ", blank("time not set")] : `${fmtDay(d)}, ${fmtTime(m)}`;
+    const COLS = [
+      { k: "family", label: "Family", v: (g) => g.family, s: (g) => g.family.toLowerCase() },
+      { k: "guests", label: "Guests", num: true, v: (g) => (g.guestsMissing ? blank("?") : g.guests), s: (g) => g.guests },
+      { k: "mode", label: "Travel", v: (g) => h("span", { class: "mode" }, h("span", { class: "dot " + modeClass(g.mode) }), g.mode), s: (g) => { const i = MODE_ORDER.indexOf(g.mode); return i < 0 ? 99 : i; } },
+      { k: "in", label: "Arrives", v: (g) => when(g.inDay, g.inMin), s: (g) => (g.inDay == null ? 1e9 : at(g.inDay, g.inMin ?? 0)) },
+      { k: "out", label: "Leaves", v: (g) => when(g.outDay, g.outMin), s: (g) => (g.outDay == null ? 1e9 : at(g.outDay, g.outMin ?? 0)) },
+      { k: "stay", label: "Stay needed", v: (g) => (g.stay === "Not filled" ? blank("not filled") : g.stay), s: (g) => g.stay },
+      { k: "room", label: "Room (26th)", v: (g) => g.room26, s: (g) => (g.room26 ? parseInt(g.room26, 10) || 0 : 1e9) },
+      { k: "t26", label: "Traveling 26th", v: (g) => (g.t26 === "Not filled" ? blank("not filled") : g.t26), s: (g) => g.t26 },
+      { k: "notes", label: "Notes", v: (g) => g.notes, s: (g) => g.notes || "~" },
+    ];
+    const col = COLS.find((c) => c.k === sortBy.k) || COLS[3];
+    const rows = L.slice().sort((a, b) => { const x = col.s(a), y = col.s(b); return (x < y ? -1 : x > y ? 1 : 0) * sortBy.dir || a.family.localeCompare(b.family); });
+    const head = h("tr", null, COLS.map((c) => {
+      const btn = h("button", { type: "button" }, c.label, sortBy.k === c.k ? (sortBy.dir > 0 ? "↑" : "↓") : "");
+      btn.addEventListener("click", () => { sortBy = { k: c.k, dir: sortBy.k === c.k ? -sortBy.dir : 1 }; renderTable(lastList); });
+      return h("th", { class: c.num ? "num" : null, "aria-sort": sortBy.k === c.k ? (sortBy.dir > 0 ? "ascending" : "descending") : null }, btn);
+    }));
+    $("#table").replaceChildren(
+      h("thead", null, head),
+      h("tbody", null, rows.map((g) => h("tr", null, COLS.map((c) => h("td", { class: c.num ? "num" : null }, c.v(g)))))),
+      h("tfoot", null, h("tr", null, h("td", null, `${fams(L.length)}`), h("td", { class: "num" }, sum(L)), h("td", { colspan: COLS.length - 2 }))),
+    );
+  }
+
+  function renderStatic() {
+    // tickets
+    const groups = new Map();
+    for (const t of D.tickets) {
+      const k = [t.dir, t.day, t.no, t.train].join("|");
+      if (!groups.has(k)) groups.set(k, { ...t, names: [], years: new Set() });
+      const g = groups.get(k);
+      g.names.push(t.name);
+      if (t.year != null) g.years.add(t.year);
+    }
+    $("#tix").replaceChildren(...(groups.size ? [...groups.values()].map((g) => {
+      const opt = D.trains.find((t) => t.no === g.no && t.dir === g.dir && t.depDay === g.day);
+      const times = opt ? `leaves ${opt.depAt} ${fmtTime(opt.depMin)}, reaches ${opt.arrAt} ${opt.arrDay !== opt.depDay ? fmtDay(opt.arrDay) + " " : ""}${fmtTime(opt.arrMin)}` : "";
+      const wrong = [...g.years].filter((y) => y !== YEAR);
+      return h("div", { id: `tickets-${g.no}-${g.day}` },
+        h("h3", null, `${g.dir} · ${g.train} ${g.no}`),
+        h("p", { class: "meta" }, [g.day != null ? fmtDay(g.day) : "date not set", plural(g.names.length, "passenger", "passengers"), times].filter(Boolean).join(" · ")),
+        wrong.length ? h("span", { class: "gt-badge" }, `Date typed with year ${wrong.join(", ")}`) : null,
+        h("ol", { class: "gt-names" }, g.names.map((n) => h("li", null, n))));
+    }) : [h("p", { class: "gt-empty" }, "No ticket list found in this workbook.")]));
+    // trains
+    const T = D.trains;
+    $("#trains-table").replaceChildren(
+      h("thead", null, h("tr", null, ["Direction", "Train", "Leaves", "Arrives", "Fare (₹)", "Tickets booked"].map((t, i) => h("th", { class: "plain" + (i === 5 ? " num" : "") }, t)))),
+      h("tbody", null, T.length ? T.map((t) => h("tr", null,
+        h("td", null, t.dir),
+        h("td", null, `${t.no} ${t.name}`),
+        h("td", null, t.depDay != null ? `${fmtDay(t.depDay)}, ${fmtTime(t.depMin)} · ${t.depAt}` : t.depAt),
+        h("td", null, t.arrDay != null ? `${fmtDay(t.arrDay)}, ${fmtTime(t.arrMin)} · ${t.arrAt}` : t.arrAt),
+        h("td", null, t.cost),
+        h("td", { class: "num" }, bookedOn(t) || "")))
+        : h("tr", null, h("td", { colspan: 6, class: "gt-empty" }, "No train tables found in this workbook."))),
+    );
+    // tasks
+    $("#tasks").replaceChildren(...(D.tasks.length ? D.tasks.map((t) => h("div", null, h("dt", null, t.task), h("dd", null, t.who))) : [h("p", { class: "gt-empty" }, "No task list found.")]));
+    $("#src").textContent = `Built from ${SRC.file}${SRC.saved ? ` (${SRC.saved})` : ""}: ${fams(D.guests.length)}, ${sum(D.guests)} guests. Hover or tap a family for its details.`;
+  }
+
+  function renderAll() {
+    const L = D.guests.filter(passes);
+    lastList = L;
+    const shown = $("#showing");
+    if (shown) shown.textContent = L.length === D.guests.length ? `All ${fams(L.length)} · ${sum(L)} guests` : `Showing ${fams(L.length)} · ${sum(L)} of ${sum(D.guests)} guests`;
+    renderTiles(L); renderBars(L); renderMovements(L); renderRooms(L); renderIssues(L); renderTable(L);
+  }
+
+  function setData(parsed, src) {
+    D = parsed; SRC = src;
+    for (const k of ["mode", "arrive", "leave", "stay"]) F[k].clear();
+    F.q = "";
+    renderFilters(); renderStatic(); renderAll();
+    planDirty = true;
+    if (view === "plan") { renderBus(); renderPlan(); }
+  }
+
+  let rt = 0, lastW = 0;
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      const w = document.documentElement.clientWidth;
+      if (w === lastW) return;
+      lastW = w;
+      if (view === "guests") renderBars(lastList); else renderBus();
+    }, 120);
+  });
+
+  /* ---------- views: #guests (default) and #plan ---------- */
+  function route() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    let target = null;
+    if (id) { try { target = document.getElementById(id); } catch (e) { target = null; } }
+    const next = id === "plan" || (target && $("#view-plan").contains(target)) ? "plan" : "guests";
+    const moved = next !== view;
+    view = next;
+    const plan = view === "plan";
+    $("#view-guests").hidden = plan;
+    $("#filter-bar").hidden = plan;
+    $("#view-plan").hidden = !plan;
+    for (const [el, on] of [[$("#tab-guests"), !plan], [$("#tab-plan"), plan]]) {
+      if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
+    }
+    tip.hidden = true;
+    if (plan) { renderBus(); if (planDirty) renderPlan(); }
+    else if (moved) renderBars(lastList);
+    if (id === "plan" || id === "guests") { if (moved) scrollTo(0, 0); }
+    else if (target && moved) target.scrollIntoView();
+  }
+  addEventListener("hashchange", route);
+
+  function clampInt(v, lo, hi, def) {
+    if (v == null || v === "") return def;
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def;
+  }
+  const stPill = (st) => h("span", { class: "st " + st.cls }, h("span", { class: "ic", "aria-hidden": "true" }, st.ic), st.text);
+
+  /* ---------- bus at the station ---------- */
+  // A trip is everyone getting off a train at one check-in time, or getting on one at one check-out time.
+  // Train families count for sure; "Not known" and "Car (not confirmed)" might also need the bus.
+  let seats = 56;
+  const UNSURE = new Set(["Not known", "Car (not confirmed)"]);
+  function busTrips() {
+    const m = new Map();
+    for (const g of D.guests) {
+      const sure = g.mode === "Train";
+      if (!sure && !UNSURE.has(g.mode)) continue;
+      for (const which of ["in", "out"]) {
+        const day = which === "in" ? g.inDay : g.outDay, min = which === "in" ? g.inMin : g.outMin;
+        if (day == null) continue;
+        const k = `${which}|${day}|${min ?? ""}`;
+        if (!m.has(k)) m.set(k, { which, day, min, sure: [], maybe: [] });
+        m.get(k)[sure ? "sure" : "maybe"].push(g);
+      }
+    }
+    return [...m.values()].sort((a, b) => at(a.day, a.min ?? 0) - at(b.day, b.min ?? 0) || (a.which === "out") - (b.which === "out"));
+  }
+  function busStatus(t) {
+    const a = sum(t.sure), b = sum(t.maybe), spare = seats - a - b;
+    if (a > seats) return { cls: "bad", ic: "✕", text: `Over by ${a - seats}`, rank: 3 };
+    if (a + b > seats) return { cls: "warn", ic: "!", text: `Over by ${a + b - seats} if the unconfirmed come by train`, rank: 2 };
+    if (spare <= Math.max(3, Math.round(seats * 0.1))) return { cls: "warn", ic: "!", text: `Nearly full · ${plural(spare, "seat", "seats")} spare`, rank: 1 };
+    return { cls: "ok", ic: "✓", text: `Fits · ${plural(spare, "seat", "seats")} spare`, rank: 0 };
+  }
+  const tripKind = (t) => (t.which === "in" ? "pick-up" : "drop-off");
+  const splitText = (t) => [sum(t.sure) ? `Train ${sum(t.sure)}` : "", ...modesIn(t.maybe).map((m) => `${m} ${sum(t.maybe.filter((g) => g.mode === m))}`)].filter(Boolean).join(" · ");
+
+  function renderBus() {
+    if (!D) return;
+    const T = busTrips(), S = T.map(busStatus);
+    const cols = T.map((t, i) => {
+      const a = sum(t.sure), b = sum(t.maybe);
+      return {
+        t1: t.min == null ? "Time?" : fmtTime(t.min), t2: `${weekday(t.day)} ${t.day}`, t3: tripKind(t), total: a + b,
+        segs: [{ mode: "Train", n: a }, ...modesIn(t.maybe).map((m) => ({ mode: m, n: sum(t.maybe.filter((g) => g.mode === m)) }))],
+        tip: [`${t.which === "in" ? "Pick up at the station" : "Drop at the station"} · ${fmtDay(t.day)}, ${fmtTime(t.min)}`,
+          `${a + b} of ${seats} seats · ${splitText(t)}`, S[i].text,
+          [...t.sure, ...t.maybe].map((g) => `${g.family} (${g.guestsMissing ? "?" : g.guests})`).join(", ")],
+      };
+    });
+    const modes = modesIn(T.flatMap((t) => [...t.sure, ...t.maybe]));
+    $("#bus-legend").replaceChildren(...legendItems(modes), h("span", null, h("span", { class: "ln" }), `${seats} seats`));
+    if (!cols.length) $("#bus-chart").replaceChildren(h("p", { class: "gt-empty" }, "No train guests have dates in the tracker yet."));
+    else {
+      const max = Math.max(seats, ...cols.map((c) => c.total));
+      const step = niceStep(max / 4), top = Math.ceil((max * 1.04) / step) * step;
+      columnChart($("#bus-chart"), cols, { top, step, slots: Math.max(cols.length, 3), height: 280, ref: { v: seats, label: `${seats} seats` },
+        label: "Station bus trips: " + cols.map((c) => `${c.t1} ${c.t2} ${c.t3}, ${c.total} people`).join("; ") });
+    }
+
+    $("#bus-runs").replaceChildren(...T.map((t, i) => {
+      const a = sum(t.sure), b = sum(t.maybe), prev = T[i - 1];
+      const gap = prev && t.min != null && prev.min != null ? at(t.day, t.min) - at(prev.day, prev.min) : null;
+      const trains = trainsNear(t.day, t.min, t.which).map((tr) => {
+        const n = bookedOn(tr);
+        return h("p", { class: "gt-hint" }, "Train in the sheet: ", h("b", null, `${tr.no} ${tr.name}`),
+          t.which === "in"
+            ? ` reaches ${tr.arrAt || "Nadiad"} ${fmtTime(tr.arrMin)}${tr.arrDay !== t.day ? ` (${fmtDay(tr.arrDay)})` : ""}`
+            : ` leaves ${tr.depAt || "Nadiad"} ${fmtTime(tr.depMin)}${tr.depDay !== t.day ? ` (${fmtDay(tr.depDay)})` : ""}`,
+          n ? ` · ${n} tickets booked` : "");
+      });
+      return h("div", { class: "gt-slot", id: `bus-${t.which}-${t.day}-${t.min ?? "x"}` },
+        h("div", { class: "gt-slot-head" },
+          h("div", { class: "gt-when" }, h("span", { class: "gt-time" }, fmtTime(t.min)),
+            h("span", { class: "gt-day" }, `${fmtDay(t.day)} · ${tripKind(t)}`)),
+          h("div", { class: "gt-count" }, h("b", null, a + b), `of ${seats} seats`)),
+        stPill(S[i]),
+        h("p", { class: "gt-hint" }, splitText(t) + (b && !a ? ". Only families whose travel isn't confirmed, so this trip may not be needed." : "")),
+        gap != null && gap >= 0 && gap < 90 ? h("p", { class: "gt-hint" }, `Only ${gap} minutes after the previous trip, so one bus has to come straight back.`) : null,
+        trains,
+        h("div", { class: "gt-fams" }, [...t.sure, ...t.maybe].sort((x, y) => y.guests - x.guests).map((g) => famChip(g))));
+    }));
+
+    const n = (r) => S.filter((s) => s.rank === r).length;
+    let v = null;
+    if (!T.length) v = { cls: "warn", ic: "!", text: "No trips to check yet" };
+    else if (n(3)) v = { cls: "bad", ic: "✕", text: `${plural(n(3), "trip needs", "trips need")} more than one bus` };
+    else if (n(2)) v = { cls: "warn", ic: "!", text: `${plural(n(2), "trip", "trips")} could go over` };
+    else if (n(1)) v = { cls: "warn", ic: "!", text: `Every trip fits; ${n(1)} nearly full` };
+    else v = { cls: "ok", ic: "✓", text: "Every station trip fits on one bus" };
+    const big = T.map((t) => [t, sum(t.sure) + sum(t.maybe)]).sort((x, y) => y[1] - x[1])[0];
+    $("#bus-verdict").replaceChildren(stPill(v),
+      big ? h("span", null, `Biggest: ${big[1]} people, the ${fmtTime(big[0].min)} ${tripKind(big[0])} on ${fmtDay(big[0].day)}.`) : null);
+
+    const isTrain = (g) => g.mode === "Train";
+    const undatedTrain = D.guests.filter((g) => isTrain(g) && (g.inDay == null || g.outDay == null));
+    const undatedOther = D.guests.filter((g) => UNSURE.has(g.mode) && g.inDay == null && g.outDay == null);
+    const what = (g) => (g.inDay == null && g.outDay == null ? "no dates" : g.inDay == null ? "no check-in date" : "no check-out date");
+    $("#bus-note").textContent = [
+      "Times are the check-in and check-out times typed in the tracker. The train under each trip is the closest one in the sheet, within two hours.",
+      undatedTrain.length ? `Not counted yet, because the tracker is missing a date: ${undatedTrain.map((g) => `${g.family} (${g.guestsMissing ? "?" : g.guests}, ${what(g)})`).join(", ")}.` : "",
+      undatedOther.length ? `Also not counted: ${plural(sum(undatedOther), "guest", "guests")} whose travel and dates aren't known yet.` : "",
+    ].filter(Boolean).join(" ");
+  }
+  $("#bus-seats").addEventListener("input", (e) => {
+    const n = clampInt(e.target.value, 1, 200, null);
+    if (n != null && n !== seats) { seats = n; renderBus(); }
+  });
+
+  /* ---------- room planner: blocks of rooms ---------- */
+  // Defaults; whatever the planner saves for a block replaces these.
+  const BLOCKS = [
+    { id: "vadtal-26", day: 26, place: "Swaminarayan Mandir, Vadtal", title: "Vadtal · night of 26 Jan", rooms: 10, beds: 4,
+      note: "Booked for the families arriving on the evening of the 26th." },
+    { id: "vadtal-27", day: 27, place: "Swaminarayan Mandir, Vadtal", title: "Vadtal · night of 27 Jan", rooms: 32, beds: 4,
+      note: "For guests staying after the wedding." },
+    { id: "venue-27", day: 27, place: "Wedding venue", title: "Venue rooms · 27 Jan only", rooms: 10, beds: 4, bedsByRoom: { 10: 2 },
+      held: { 9: "Photographers", 10: "Photographers" }, canHold: true,
+      note: "Check-in around 9 AM on the 27th (we're asking for earlier), check-out 8–9 AM on the 28th. Photographers get one or two of these rooms." },
+  ];
+  const DAYS = [{ day: 26, label: "Night of 26 Jan" }, { day: 27, label: "27 Jan · wedding" }];
+
+  function cfgOf(b) {
+    const st = cur(`blocks/${b.id}`);
+    const src = st && typeof st === "object" ? st : b;
+    const rooms = clampInt(src.rooms, 0, 99, b.rooms), beds = clampInt(src.beds, 1, 12, b.beds);
+    const bedsByRoom = {}, held = {};
+    const bb = src.bedsByRoom && typeof src.bedsByRoom === "object" ? src.bedsByRoom : {};
+    for (const k of Object.keys(bb)) { const r = clampInt(k, 1, 99, 0), n = clampInt(bb[k], 1, 12, 0); if (r && n && n !== beds) bedsByRoom[r] = n; }
+    const hd = b.canHold && src.held && typeof src.held === "object" ? src.held : {};
+    for (const k of Object.keys(hd)) { const r = clampInt(k, 1, 99, 0); if (r && hd[k]) held[r] = norm(hd[k]).slice(0, 40) || "Held"; }
+    return { ...b, rooms, beds, bedsByRoom, held };
+  }
+  const sleeps = (c, r) => c.bedsByRoom[r] || c.beds;
+  function saveCfg(c, patch) {
+    put(`blocks/${c.id}`, { rooms: c.rooms, beds: c.beds, bedsByRoom: { ...c.bedsByRoom }, held: { ...c.held }, ...patch });
+  }
+
+  /* ---------- room planner: placements ---------- */
+  // One document per family per room: assignments/<block>~<room>~<family key> = { day, block, room, family, count }.
+  function famKey(name) {
+    let x = 0x811c9dc5;
+    for (const ch of name) { x ^= ch.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0; }
+    const slug = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "f";
+    return `${slug}-${x.toString(36)}`;
+  }
+  let unreadable = 0;
+  function allA() {
+    const out = [];
+    unreadable = 0;
+    for (const [path, v] of docsIn("assignments")) {
+      const day = v && clampInt(v.day, 1, 31, null), room = v && clampInt(v.room, 1, 99, null), count = v && clampInt(v.count, 1, 60, null);
+      const block = v && typeof v.block === "string" ? v.block.slice(0, 60) : "", family = v && typeof v.family === "string" ? v.family.slice(0, 160) : "";
+      if (day && room && count && block && family) out.push({ path, day, block, room, family, count }); else unreadable++;
+    }
+    return out;
+  }
+  const placedOn = (A, day, family) => A.reduce((n, a) => n + (a.day === day && a.family === family ? a.count : 0), 0);
+  const usedIn = (A, block, room) => A.reduce((n, a) => n + (a.block === block && a.room === room ? a.count : 0), 0);
+  const guest = (family) => D.guests.find((g) => g.family === family);
+  const leftOf = (A, day, g) => (g.guestsMissing ? null : Math.max(0, g.guests - placedOn(A, day, g.family)));
+
+  function addTo(c, r, family, n) {
+    const ex = allA().find((a) => a.block === c.id && a.room === r && a.family === family);
+    put(ex ? ex.path : `assignments/${c.id}~${r}~${famKey(family)}`, { day: c.day, block: c.id, room: r, family, count: (ex ? ex.count : 0) + n });
+    const g = guest(family);
+    if (sel === family && g && !g.guestsMissing && placedOn(allA(), c.day, family) >= g.guests) sel = null;
+  }
+  const setCount = (a, n) => put(a.path, n > 0 ? { day: a.day, block: a.block, room: a.room, family: a.family, count: n } : null);
+
+  // Who can be placed on each day. "night" groups are the ones that need a bed and that auto-fill places.
+  function poolGroups(day) {
+    const G = D.guests;
+    if (day === 26) return [
+      { key: "night", night: true, title: "Here on the night of 26 Jan", desc: "Checking in by the 26th and leaving later.",
+        fams: G.filter((g) => g.inDay != null && g.inDay <= 26 && (g.outDay == null || g.outDay > 26)) },
+      { key: "nodates", fold: true, title: "No dates yet", desc: "No check-in date in the tracker.", fams: G.filter((g) => g.inDay == null) },
+    ];
+    return [
+      { key: "night", night: true, title: "Staying the night of 27 Jan", desc: "Leaving on the 28th.",
+        fams: G.filter((g) => g.inDay != null && g.inDay <= 27 && g.outDay != null && g.outDay > 27) },
+      { key: "open", title: "No check-out date", desc: "Here by the 27th; the tracker doesn't say when they leave.",
+        fams: G.filter((g) => g.inDay != null && g.inDay <= 27 && g.outDay == null) },
+      { key: "late", title: "Leave late on the 27th", desc: "Here since the 26th and leaving after the wedding. A venue room for the day is optional.",
+        fams: G.filter((g) => g.inDay != null && g.inDay < 27 && g.outDay === 27) },
+      { key: "day", title: "Same-day visit", desc: "Arrive and leave on the 27th.", fams: G.filter((g) => g.inDay === 27 && g.outDay === 27) },
+      { key: "nodates", fold: true, title: "No dates yet", desc: "No check-in date in the tracker.", fams: G.filter((g) => g.inDay == null) },
+    ];
+  }
+
+  function autoFill(day) {
+    const A0 = allA(), C = BLOCKS.filter((b) => b.day === day).map(cfgOf), rooms = [];
+    C.forEach((c, bi) => { for (let r = 1; r <= c.rooms; r++) if (!c.held[r]) rooms.push({ c, r, bi, free: sleeps(c, r) - usedIn(A0, c.id, r) }); });
+    const night = poolGroups(day).filter((g) => g.night).flatMap((g) => g.fams);
+    const todo = night.filter((g) => !g.guestsMissing).map((g) => ({ g, left: leftOf(A0, day, g) })).filter((x) => x.left > 0)
+      .sort((a, b) => b.left - a.left || a.g.family.localeCompare(b.g.family));
+    let placedN = 0, famN = 0, short = 0;
+    for (const x of todo) {
+      let left = x.left;
+      while (left > 0) {
+        const open = rooms.filter((q) => q.free > 0);
+        if (!open.length) break;
+        const fit = open.filter((q) => q.free >= left).sort((a, b) => a.free - b.free || a.bi - b.bi || a.r - b.r)[0];
+        const pick = fit || open.sort((a, b) => b.free - a.free || a.bi - b.bi || a.r - b.r)[0];
+        const n = Math.min(left, pick.free);
+        addTo(pick.c, pick.r, x.g.family, n);
+        pick.free -= n; left -= n; placedN += n;
+      }
+      if (left < x.left) famN++;
+      short += left;
+    }
+    const noCount = night.filter((g) => g.guestsMissing);
+    planMsg = !todo.length ? "Everyone staying the night already has a bed." :
+      `Placed ${plural(placedN, "guest", "guests")} from ${fams(famN)}, biggest families first, filling rooms as tightly as possible.` +
+      (short ? ` ${plural(short, "guest still needs", "guests still need")} a bed: add rooms or raise people per room.` : " Everyone staying the night now has a bed.") +
+      (noCount.length ? ` Not placed because the guest count is missing: ${noCount.map((g) => g.family).join(", ")}.` : "") +
+      " Move anyone you like afterwards.";
+  }
+
+  function useSheetRooms() {
+    const c = cfgOf(BLOCKS[0]), A0 = allA(), skipped = [];
+    let placedN = 0;
+    for (const g of poolGroups(26)[0].fams) {
+      const nums = [...new Set((g.room26 || "").split(/[^0-9]+/).filter(Boolean).map(Number))];
+      const left = leftOf(A0, 26, g);
+      if (!nums.length || !left) continue;
+      if (nums.some((r) => r < 1 || r > c.rooms || c.held[r])) { skipped.push(`${g.family} (room ${g.room26})`); continue; }
+      let rest = left;
+      nums.forEach((r, i) => { const n = Math.ceil(rest / (nums.length - i)); if (n > 0) { addTo(c, r, g.family, n); rest -= n; placedN += n; } });
+    }
+    const A1 = allA();
+    let overN = 0;
+    for (let r = 1; r <= c.rooms; r++) if (usedIn(A1, c.id, r) > sleeps(c, r)) overN++;
+    planMsg = `Placed ${plural(placedN, "guest", "guests")} in the room numbers from the sheet's “Stay on 26th” column.` +
+      (skipped.length ? ` Left out, because the sheet's room isn't one of the ${c.rooms} booked: ${skipped.join(", ")}.` : "") +
+      (overN ? ` ${overN === 1 ? "1 room now holds more people than it sleeps" : `${overN} rooms now hold more people than they sleep`}: raise “People per room” if the rooms are bigger, or move people.` : "");
+  }
+
+  function clearDay(day) {
+    const xs = allA().filter((a) => a.day === day);
+    for (const a of xs) setCount(a, 0);
+    confirmClear = null; sel = null;
+    planMsg = `Cleared ${plural(xs.length, "placement", "placements")} for ${DAYS.find((d) => d.day === day).label}.`;
+  }
+
+  /* ---------- room planner: drawing ---------- */
+  let pday = 26, sel = null, confirmClear = null, drag = null, dragPending = false, planMsg = "", focusNext = null;
+  const foldOpen = {};
+  function endDrag() {
+    drag = null;
+    document.querySelectorAll("#planner .drop").forEach((el) => el.classList.remove("drop"));
+    if (dragPending) { dragPending = false; renderPlan(); }
+  }
+  const startDrag = (d, label) => (e) => {
+    drag = d;
+    try { e.dataTransfer.setData("text/plain", label); e.dataTransfer.effectAllowed = "move"; } catch (err) { /* older browsers */ }
+  };
+  function dropOnRoom(c, r) {
+    const d = drag;
+    drag = null;
+    if (!d || !canEdit()) return endDrag();
+    const A = allA(), free = sleeps(c, r) - usedIn(A, c.id, r);
+    if (d.type === "fam") {
+      const g = guest(d.family);
+      const left = g ? (g.guestsMissing ? 1 : leftOf(A, c.day, g)) : 0, n = Math.min(left, free);
+      if (n > 0) { addTo(c, r, d.family, n); planMsg = ""; }
+      else planMsg = left ? `Room ${r} is full.` : `${d.family} are all placed already.`;
+    } else if (!(d.a.block === c.id && d.a.room === r)) {
+      const n = Math.min(d.a.count, free);
+      if (n > 0) {
+        setCount(d.a, d.a.count - n);
+        addTo(c, r, d.a.family, n);
+        planMsg = n < d.a.count ? `Moved ${n} of ${d.a.count} from ${d.a.family}: room ${r} only had space for ${n}.` : "";
+      } else planMsg = `Room ${r} is full.`;
+    }
+    changed();
+    endDrag();
+  }
+  const poolEl = $("#pl-pool");
+  poolEl.addEventListener("dragover", (e) => { if (drag && drag.type === "pill") { e.preventDefault(); poolEl.classList.add("drop"); } });
+  poolEl.addEventListener("dragleave", (e) => { if (!poolEl.contains(e.relatedTarget)) poolEl.classList.remove("drop"); });
+  poolEl.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const d = drag;
+    drag = null;
+    if (d && d.type === "pill" && canEdit()) { setCount(d.a, 0); planMsg = ""; }
+    endDrag();
+  });
+
+  const numIn = (label, k, val, lo, hi, edit, commit) => h("label", { class: "pl-num" }, label,
+    h("input", { type: "number", min: lo, max: hi, step: 1, value: val, inputmode: "numeric", "data-k": k, disabled: edit ? null : true,
+      onchange: (e) => { const n = clampInt(e.target.value, lo, hi, val); e.target.value = n; if (n !== val) commit(n); } }));
+  const tileEl = (n, label, sub, warn) => h("div", { class: "gt-tile" + (warn ? " warn" : "") }, h("b", null, n), h("span", { class: "l" }, label), h("span", { class: "s" }, sub));
+
+  function roomEl(c, r, here, A, edit) {
+    const held = c.held[r], cap = sleeps(c, r), k = `${c.id}:${r}`;
+    const used = here.reduce((n, a) => n + a.count, 0), free = cap - used;
+    const selG = sel ? guest(sel) : null;
+    let putBtn = null;
+    if (edit && selG && !held && free > 0) {
+      const n = Math.min(selG.guestsMissing ? 1 : leftOf(A, c.day, selG), free);
+      if (n > 0) putBtn = h("button", { type: "button", class: "pl-put", "data-k": `put:${k}`, onclick: () => { addTo(c, r, selG.family, n); planMsg = ""; changed(); } }, `Put ${n} here`);
+    }
+    const opts = Array.from({ length: Math.max(8, cap) }, (_, i) => h("option", { value: i + 1, selected: i + 1 === cap ? true : null }, `sleeps ${i + 1}`));
+    const bedSel = h("select", { "aria-label": `Room ${r} sleeps`, "data-k": `beds:${k}`, disabled: edit ? null : true,
+      onchange: (e) => { const n = clampInt(e.target.value, 1, 12, cap); const bb = { ...c.bedsByRoom }; if (n === c.beds) delete bb[r]; else bb[r] = n; saveCfg(c, { bedsByRoom: bb }); } }, opts);
+    const pills = here.slice().sort((a, b) => a.family.localeCompare(b.family)).map((a) => {
+      const g = guest(a.family), left = g && !g.guestsMissing ? leftOf(A, a.day, g) : null;
+      return h("div", { class: "pl-pill", draggable: edit ? "true" : null, ondragstart: startDrag({ type: "pill", a }, a.family), ondragend: endDrag },
+        h("span", { class: "nm", title: a.family }, a.family),
+        edit ? h("button", { type: "button", "data-k": `dec:${a.path}`, "aria-label": a.count === 1 ? `Take ${a.family} out of room ${r}` : `One fewer from ${a.family} in room ${r}`,
+          onclick: () => { setCount(a, a.count - 1); planMsg = ""; } }, a.count === 1 ? "×" : "−") : null,
+        h("span", { class: "ct" }, a.count),
+        edit ? h("button", { type: "button", "data-k": `inc:${a.path}`, "aria-label": `One more from ${a.family} in room ${r}`,
+          disabled: free <= 0 || held || left === 0 ? true : null, onclick: () => { setCount(a, a.count + 1); planMsg = ""; } }, "+") : null);
+    });
+    const hold = c.canHold && edit ? h("button", { type: "button", class: "pl-hold", "data-k": `hold:${k}`,
+      onclick: () => { const hd = { ...c.held }; if (held) delete hd[r]; else hd[r] = "Photographers"; saveCfg(c, { held: hd }); } },
+      held ? "Give to guests" : "Hold for photographers") : null;
+    const freeTxt = held ? (here.length ? `held · ${used} guests in it` : "held") : free < 0 ? `${-free} over` : free === 0 ? "full" : `${free} free`;
+    return h("div", { class: "pl-room" + (held ? " held" : "") + (free < 0 || (held && here.length) ? " over" : ""), "data-room": k,
+      ondragover: (e) => { if (!edit || held || !drag) return; e.preventDefault(); e.currentTarget.classList.add("drop"); },
+      ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove("drop"); },
+      ondrop: (e) => { e.preventDefault(); dropOnRoom(c, r); } },
+      h("div", { class: "pl-room-head" }, h("b", null, `Room ${r}`), bedSel),
+      h("div", { class: "pl-beds" }, Array.from({ length: Math.min(cap, 12) }, (_, i) => h("i", { class: i < used ? "on" : null, "aria-hidden": "true" })),
+        h("span", { class: "pl-free" + (free < 0 || (held && here.length) ? " bad" : "") }, freeTxt)),
+      held ? h("p", { class: "pl-heldnote" }, held === "Photographers" ? "For the photographers" : `Held: ${held}`) : null,
+      pills.length ? h("div", { class: "pl-pills" }, pills) : null,
+      putBtn, hold);
+  }
+
+  function renderPlan() {
+    if (!D) return;
+    if (drag) { dragPending = true; return; }
+    planDirty = false;
+    const root = $("#planner"), ae = document.activeElement;
+    const fk = focusNext || (ae && root.contains(ae) ? ae.getAttribute("data-k") : null);
+    const fval = !focusNext && fk && ae.tagName === "INPUT" ? ae.value : null;
+    focusNext = null;
+    const poolTop = poolEl.scrollTop;
+    const A = allA(), edit = canEdit();
+
+    $("#pl-days").replaceChildren(...DAYS.map((d) => h("button", { type: "button", "aria-pressed": String(d.day === pday), "data-k": `day:${d.day}`,
+      onclick: () => { if (pday === d.day) return; pday = d.day; sel = null; confirmClear = null; planMsg = ""; renderPlan(); } }, d.label)));
+    const sv = $("#pl-save");
+    sv.className = "pl-save" + (store.err || store.note ? " err" : "");
+    sv.textContent = saveText();
+
+    // summary
+    const C = BLOCKS.filter((b) => b.day === pday).map(cfgOf);
+    let beds = 0, heldBeds = 0, rooms = 0, placed = 0;
+    for (const c of C) for (let r = 1; r <= c.rooms; r++) {
+      rooms++;
+      if (c.held[r]) heldBeds += sleeps(c, r); else { beds += sleeps(c, r); placed += usedIn(A, c.id, r); }
+    }
+    const groups = poolGroups(pday), night = groups.find((g) => g.key === "night").fams, open = groups.find((g) => g.key === "open");
+    const need = sum(night), toPlace = night.reduce((n, g) => n + (leftOf(A, pday, g) ?? 0), 0);
+    $("#pl-sum").replaceChildren(
+      tileEl(beds, "beds for guests", `${plural(rooms, "room", "rooms")}${heldBeds ? ` · ${plural(heldBeds, "bed", "beds")} held for photographers` : ""}`),
+      tileEl(need, "staying the night", need > beds ? `Short by ${need - beds} beds` : `${plural(beds - need, "bed", "beds")} to spare`, need > beds),
+      tileEl(placed, "placed in rooms", `${plural(Math.max(0, beds - placed), "bed", "beds")} still free`),
+      tileEl(toPlace, "still to place", open && open.fams.length ? `plus ${sum(open.fams)} with no check-out date` : "of those staying the night", toPlace > 0));
+
+    // actions
+    const acts = [];
+    if (edit) {
+      const nDay = A.filter((a) => a.day === pday).length;
+      acts.push(h("button", { type: "button", class: "pl-btn primary", "data-k": "auto", onclick: () => { autoFill(pday); changed(); } }, "Fill automatically"));
+      if (pday === 26 && D.guests.some((g) => g.room26)) acts.push(h("button", { type: "button", class: "pl-btn", "data-k": "sheet", onclick: () => { useSheetRooms(); changed(); } }, "Use room numbers from the sheet"));
+      if (confirmClear === pday) acts.push(
+        h("span", { class: "pl-stat" }, `Take everyone out of the rooms for ${DAYS.find((d) => d.day === pday).label}?`),
+        h("button", { type: "button", class: "pl-btn danger", "data-k": "clear-yes", onclick: () => { clearDay(pday); focusNext = "clear"; changed(); } }, `Yes, clear ${plural(nDay, "placement", "placements")}`),
+        h("button", { type: "button", class: "pl-btn", "data-k": "clear-no", onclick: () => { confirmClear = null; focusNext = "clear"; renderPlan(); } }, "Cancel"));
+      else acts.push(h("button", { type: "button", class: "pl-btn", "data-k": "clear", disabled: nDay ? null : true, onclick: () => { confirmClear = pday; focusNext = "clear-no"; renderPlan(); } }, "Clear this day"));
+    }
+    $("#pl-actions").replaceChildren(...acts);
+    const pm = $("#pl-msg");
+    pm.hidden = !planMsg;
+    pm.textContent = planMsg;
+
+    // families to place
+    if (sel && !guest(sel)) sel = null;
+    const famRow = (g) => {
+      const placedN = placedOn(A, pday, g.family), left = leftOf(A, pday, g), done = left === 0;
+      if (done && sel === g.family) sel = null;
+      const when = (d, m) => (d == null ? "?" : `${weekday(d)} ${d}${m == null ? "" : " " + fmtTime(m)}`);
+      return h("button", { type: "button", class: "pl-fam" + (done ? " done" : ""), "aria-pressed": String(sel === g.family), "data-k": `fam:${g.family}`,
+        disabled: !edit || done ? true : null, draggable: edit && !done ? "true" : null,
+        ondragstart: startDrag({ type: "fam", family: g.family }, g.family), ondragend: endDrag,
+        onclick: () => { sel = sel === g.family ? null : g.family; planMsg = ""; renderPlan(); } },
+        h("span", { class: "dot " + modeClass(g.mode) }),
+        h("span", { class: "nm" }, g.family, h("small", null, `${g.mode} · ${g.inDay == null ? "no dates" : `${when(g.inDay, g.inMin)} → ${when(g.outDay, g.outMin)}`}`)),
+        h("span", { class: "left" }, done ? "✓" : left ?? "?",
+          h("small", null, done ? `all ${g.guests} placed` : g.guestsMissing ? `count missing${placedN ? ` · ${placedN} placed` : ""}` : placedN ? `of ${g.guests} left` : "to place")));
+    };
+    const groupEl = (gr) => {
+      if (!gr.fams.length) return null;
+      const fs = gr.fams.slice().sort((a, b) => b.guests - a.guests || a.family.localeCompare(b.family));
+      const head = h("h4", null, h("span", null, gr.title), h("span", null, `${sum(fs)} guests`));
+      const body = [h("p", null, gr.desc), h("div", { class: "pl-list" }, fs.map(famRow))];
+      if (!gr.fold) return h("div", { class: "pl-group" }, head, ...body);
+      const key = `${pday}:${gr.key}`;
+      const det = h("details", { open: foldOpen[key] ? true : null }, h("summary", null, head), ...body);
+      det.addEventListener("toggle", () => { foldOpen[key] = det.open; });
+      return h("div", { class: "pl-group" }, det);
+    };
+    const hint = store.mode === "connecting" || (store.mode === "db" && !store.ready) ? "Loading the plan…"
+      : !edit ? "View only."
+      : sel ? `${sel} selected. Press “Put here” on a room, or pick another family.`
+      : "Pick a family, then a room. The number is how many still need a bed that night.";
+    const groupEls = groups.map(groupEl);
+    poolEl.replaceChildren(h("p", { class: "pl-hint", "aria-live": "polite" }, hint), ...groupEls);
+
+    // rooms
+    $("#pl-blocks").replaceChildren(...C.map((c) => {
+      const inBlock = A.filter((a) => a.block === c.id);
+      let cap = 0, used = 0;
+      for (let r = 1; r <= c.rooms; r++) if (!c.held[r]) { cap += sleeps(c, r); used += usedIn(A, c.id, r); }
+      const roomEls = [];
+      for (let r = 1; r <= c.rooms; r++) roomEls.push(roomEl(c, r, inBlock.filter((a) => a.room === r), A, edit));
+      return h("div", { class: "pl-block", id: `block-${c.id}` },
+        h("div", { class: "pl-block-head" },
+          h("div", null, h("span", { class: "pl-place" }, c.place), h("h3", null, c.title), h("p", null, c.note)),
+          h("div", { class: "pl-cfg" },
+            numIn("Rooms", `rooms:${c.id}`, c.rooms, 0, 99, edit, (n) => saveCfg(c, { rooms: n })),
+            numIn("People per room", `bedsdef:${c.id}`, c.beds, 1, 12, edit, (n) => saveCfg(c, { beds: n })),
+            h("span", { class: "pl-stat" }, h("b", null, used), ` of ${cap} guest beds used`))),
+        c.rooms ? h("div", { class: "pl-rooms" }, roomEls) : h("p", { class: "gt-empty" }, "No rooms in this block yet. Set the number of rooms above."));
+    }));
+
+    renderPlanIssues(A, edit);
+    poolEl.scrollTop = poolTop;
+    if (fk) {
+      const el = root.querySelector(`[data-k="${CSS.escape(fk)}"]`);
+      if (el && !el.disabled) { el.focus({ preventScroll: true }); if (fval != null) el.value = fval; }
+    }
+  }
+
+  function renderPlanIssues(A, edit) {
+    const byFam = new Map(D.guests.map((g) => [g.family, g]));
+    const cfgs = new Map(BLOCKS.map((b) => [b.id, cfgOf(b)]));
+    const dayName = (d) => (DAYS.find((x) => x.day === d) || { label: fmtDay(d) }).label;
+    const where = (a) => { const c = cfgs.get(a.block); return `${dayName(a.day)} · ${c ? c.title.split(" · ")[0] : a.block} room ${a.room}`; };
+    const items = [];
+    const add = (title, desc, list, lines) => { if ((list && list.length) || (lines && lines.length)) items.push({ title, desc, list, lines }); };
+    add("Not in the tracker", "Placed in a room, but this name isn't in the guest list any more (renamed or removed).", A.filter((a) => !byFam.has(a.family)));
+    add("Room no longer exists", "The number of rooms went down, so these are in a room past the end of the block.",
+      A.filter((a) => { const c = cfgs.get(a.block); return !c || c.day !== a.day || a.room > c.rooms; }));
+    add("In a room held for the photographers", "Move them, or give the room back to guests.",
+      A.filter((a) => { const c = cfgs.get(a.block); return c && c.held[a.room]; }));
+    add("Placed on a night they're not here", "The tracker's dates say they arrive later or leave earlier.",
+      A.filter((a) => {
+        const g = byFam.get(a.family);
+        if (!g) return false;
+        return (g.inDay != null && g.inDay > a.day) || (g.outDay != null && (a.day === 26 ? g.outDay <= 26 : g.outDay < a.day));
+      }));
+    const tooMany = [];
+    for (const d of DAYS) for (const g of D.guests) if (!g.guestsMissing && placedOn(A, d.day, g.family) > g.guests) tooMany.push(...A.filter((a) => a.day === d.day && a.family === g.family));
+    add("More people placed than the family has", "Take some out so the total matches “No. of Guests”.", tooMany);
+    const overRooms = [];
+    for (const c of cfgs.values()) for (let r = 1; r <= c.rooms; r++) { const u = usedIn(A, c.id, r), cap = sleeps(c, r); if (u > cap && !c.held[r]) overRooms.push(`${dayName(c.day)} · ${c.title.split(" · ")[0]} room ${r}: ${u} people, sleeps ${cap}.`); }
+    add("Room over capacity", "Move someone out, or change how many the room sleeps.", null, overRooms);
+    if (unreadable) add("Unreadable placements", `${plural(unreadable, "saved placement", "saved placements")} couldn't be read and ${unreadable === 1 ? "is" : "are"} left out.`, null, []);
+    $("#pl-issues").replaceChildren(...(items.length ? [h("h3", null, "Check the plan"), ...items.map((it) => h("div", { class: "gt-issue" },
+      h("h4", null, it.title, h("span", null, it.list ? plural(it.list.length, "placement", "placements") : "")),
+      h("p", null, it.desc),
+      it.list ? it.list.map((a) => h("div", { class: "pl-issue-row" }, h("span", null, `${a.family} · ${where(a)} · ${plural(a.count, "person", "people")}`),
+        edit ? h("button", { type: "button", class: "pl-btn", "data-k": `rm:${a.path}`, onclick: () => { setCount(a, 0); planMsg = ""; } }, "Remove") : null)) : null,
+      it.lines ? it.lines.map((l) => h("p", null, l)) : null))] : []));
+  }
+
+  /* ---------- room planner: where the plan is kept ---------- */
+  // On the published page: the shared db, so everyone sees one plan. Anywhere else: this browser's storage.
+  const LS_KEY = "gt-planner-v1";
+  const KNOWN = new Set(["invalid_argument", "resource_exhausted", "quota_exceeded", "unavailable", "revoked", "not_granted", "capability_disabled", "capability_removed", "transform_error"]);
+  const store = { mode: "connecting", ready: false, readOnly: false, canWrite: null, err: "", note: "" };
+  const server = new Map();   // path -> body, from snapshots (db) or storage (local)
+  const over = new Map();     // path -> body or null, while a write is queued or in flight
+  const want = new Map(), busy = new Set(), waiters = [];
+  let dbRef = null, inflight = 0, rafP = 0;
+
+  const cur = (path) => (over.has(path) ? over.get(path) : server.get(path));
+  function docsIn(coll) {
+    const out = new Map(), pre = coll + "/";
+    for (const [p, v] of server) if (p.startsWith(pre)) out.set(p, v);
+    for (const [p, v] of over) if (p.startsWith(pre)) { if (v == null) out.delete(p); else out.set(p, v); }
+    return out;
+  }
+  const canEdit = () => store.mode === "local" || (store.mode === "db" && store.ready && !store.readOnly);
+  function changed() {
+    if (view !== "plan") { planDirty = true; return; }
+    // A short timer batches a burst of changes (auto-fill, a snapshot) into one redraw.
+    // Not requestAnimationFrame: a frame requested while the page is loading in a background tab may not arrive.
+    if (!rafP) rafP = setTimeout(() => { rafP = 0; renderPlan(); }, 16);
+  }
+  function saveText() {
+    if (store.mode === "connecting") return "Connecting…";
+    if (store.mode === "local") return store.err || "Saved in this browser only.";
+    if (store.readOnly) return store.err || "View only: you can see the plan but not change it.";
+    if (!store.ready) return store.note || "Loading the shared plan…";
+    if (store.err) return store.err;
+    if (over.size) return "Saving…";
+    return store.note || "Shared: everyone who opens this page sees the same plan.";
+  }
+
+  function put(path, body) {
+    if (store.mode === "local") {
+      if (body == null) server.delete(path); else server.set(path, body);
+      saveLocal();
+      changed();
+      return;
+    }
+    if (store.mode !== "db" || store.readOnly) return;
+    over.set(path, body);
+    want.set(path, body);
+    changed();
+    pump(path);
+  }
+  const takeSlot = () => (inflight < 6 ? (inflight++, Promise.resolve()) : new Promise((r) => waiters.push(r)));
+  const giveSlot = () => { const w = waiters.shift(); if (w) w(); else inflight--; };
+  async function pump(path) {
+    if (busy.has(path)) return;
+    busy.add(path);
+    try {
+      while (want.has(path)) {
+        const body = want.get(path);
+        want.delete(path);
+        await takeSlot();
+        try { await send(path, body); if (!store.readOnly) store.err = ""; }
+        catch (e) { writeFailed(e); want.delete(path); }
+        finally { giveSlot(); }
+      }
+    } finally {
+      busy.delete(path);
+      over.delete(path);
+      changed();
+    }
+  }
+  async function send(path, body) {
+    const ref = dbRef.doc(path);
+    const go = () => (body == null ? ref.delete() : ref.set(body));
+    try { await go(); }
+    catch (e) {
+      const c = e && e.code;
+      if (c !== "unavailable" && KNOWN.has(c)) throw e;
+      await new Promise((r) => setTimeout(r, 400 + Math.random() * 600));
+      await go();
+    }
+  }
+  function writeFailed(e) {
+    const c = e && e.code;
+    if (c === "revoked" || c === "not_granted" || c === "capability_disabled" || c === "capability_removed" ||
+      ((c === "invalid_argument" || c === "transform_error") && store.canWrite == null)) { store.readOnly = true; store.err = ""; }
+    else if (c === "quota_exceeded") store.err = "The shared plan is full, so that change wasn't saved. Clear some placements first.";
+    else if (c === "resource_exhausted") store.err = "Too many changes at once. Wait a moment, then try again.";
+    else store.err = "Couldn't save that change. Check the connection and try again.";
+  }
+
+  function goLocal() {
+    store.mode = "local";
+    store.ready = true;
+    try {
+      const raw = localStorage.getItem(LS_KEY), v = raw ? JSON.parse(raw) : null;
+      if (v && typeof v === "object" && v.docs && typeof v.docs === "object") {
+        for (const p of Object.keys(v.docs)) if (/^(assignments|blocks)\/[^/]+$/.test(p) && v.docs[p] && typeof v.docs[p] === "object") server.set(p, v.docs[p]);
+      }
+    } catch (e) { store.err = "Not saved: this browser is blocking storage."; }
+    changed();
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, docs: Object.fromEntries(server) })); if (store.err.startsWith("Not saved")) store.err = ""; }
+    catch (e) { store.err = "Not saved: this browser is blocking storage."; }
+  }
+
+  async function startStore() {
+    let db = null, usr = null;
+    try {
+      if (window.claude && typeof window.claude.use === "function") {
+        [db, usr] = await Promise.all([window.claude.use("db"), window.claude.use("user").catch(() => null)]);
+      }
+    } catch (e) { db = null; }
+    if (!db) { goLocal(); return; }
+    dbRef = db;
+    store.mode = "db";
+    changed();
+    if (usr && typeof usr.can === "function") {
+      Promise.resolve(usr.can("data.write")).then((v) => { store.canWrite = v; if (v === false) store.readOnly = true; changed(); }, () => {});
+    }
+    const got = new Set(), fresh = new Set();
+    let dead = false;
+    const timer = setTimeout(() => {
+      if (fresh.size < 2) { store.note = got.size ? "This may be out of date: still waiting for the latest plan." : "The shared plan is taking a while to load. Check the connection."; changed(); }
+    }, 10000);
+    const onColl = (coll) => (snap) => {
+      const pre = coll + "/";
+      for (const p of [...server.keys()]) if (p.startsWith(pre)) server.delete(p);
+      for (const d of snap.docs) {
+        if (!d.exists) continue;
+        const v = d.data();
+        if (v && typeof v === "object") server.set(pre + d.id, v);
+      }
+      got.add(coll);
+      if (!snap.metadata.fromCache) fresh.add(coll);
+      if (got.size === 2) store.ready = true;
+      if (fresh.size === 2) { clearTimeout(timer); store.note = ""; }
+      changed();
+    };
+    const onErr = (e) => {
+      if (dead) return;
+      dead = true;
+      clearTimeout(timer);
+      store.note = "";
+      store.ready = true;
+      store.readOnly = true;
+      store.err = e && e.code === "revoked" ? "" : "Lost the live link to the shared plan. Reload the page to see the latest.";
+      changed();
+    };
+    try {
+      db.collection("assignments").onSnapshot(onColl("assignments"), onErr);
+      db.collection("blocks").onSnapshot(onColl("blocks"), onErr);
+    } catch (e) { onErr(e); }
+  }
+
+  /* ---------- loading a newer workbook ---------- */
+  function loadReader() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+      sc.onload = () => res();
+      sc.onerror = () => rej(new Error("Couldn't load the Excel reader. It needs an internet connection."));
+      document.head.append(sc);
+    });
+  }
+  const status = $("#load-status");
+  $("#file").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    status.className = "gt-status";
+    status.textContent = `Reading ${file.name}…`;
+    try {
+      await loadReader();
+      const wb = window.XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const sheets = wb.SheetNames.map((n) => ({ name: n, rows: window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, blankrows: true }) }));
+      const parsed = parseWorkbook(sheets);
+      if (!parsed.guests.length) throw new Error(`Couldn't find the guest table in ${file.name}. It needs a column headed “Invitee / Family Name”.`);
+      setData(parsed, { file: file.name, saved: `loaded ${new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` });
+      status.textContent = `Showing ${file.name}.`;
+    } catch (err) {
+      status.className = "gt-status err";
+      status.textContent = err.message;
+    }
+    e.target.value = "";
+  });
+
+  setData(parseWorkbook(SEED.sheets), { file: SEED.file, saved: SEED.saved ? `saved ${SEED.saved}` : "" });
+  lastW = document.documentElement.clientWidth;
+  route();
+  startStore();
+  window.__guestTravel = { get data() { return D; }, parseWorkbook };
+})();
+</script>
+</body>
+</html>
