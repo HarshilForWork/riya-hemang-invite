@@ -113,9 +113,16 @@ name, travel and room. The room planner saves only in that phone's browser, so p
 
 - `travel.html` (repo root; `cleanUrls` serves it at `/travel`) is generated: don't edit it. Its source is `guest-travel/`
   (`template.html`, `build.py`, `extract_raw.py`), which `.git/info/exclude` keeps out of the repo.
-- When the RSVP tracker changes: `cd guest-travel` and `python -I build.py "<path to the tracker .xlsx>"`. It writes
-  `guest-travel/index.html`, `guest-travel/artifact.html` (the private Claude artifact) and `travel.html`. Commit and push
-  `travel.html` only.
+- **Live data (2 Dec 2026):** on open, the page asks `/api/travel` (`api/travel.py`, a Vercel Python function, stdlib only)
+  for the tracker's rows. The function downloads the sheet named by `SHEET_URL` in that file (or the `TRAVEL_SHEET_URL`
+  env var) as .xlsx and drops the ticket list's Sex/Age columns. Vercel's CDN caches each answer for 60 s, so sheet edits
+  show within about a minute; the page asks again when it comes back to the screen. If the call fails (no sheet linked,
+  sheet not shared "Anyone with the link", offline), the page keeps the copy built into it and says "From the RSVP
+  tracker, saved <date>" instead of "Live from the RSVP sheet". The sheet link stays in the private repo, never in the page.
+- Locally: `python tools/serve.py 5182 --sheet "<sheet link or .xlsx path>"` runs `/api/travel` too.
+- The built-in copy only matters when the live sheet can't be read. To refresh it: `cd guest-travel` and
+  `python -I build.py "<path to the tracker .xlsx>"`. It writes `guest-travel/index.html`, `guest-travel/artifact.html`
+  (the private Claude artifact, which can't reach `/api/travel`) and `travel.html`. Commit and push `travel.html` only.
 
 ## Repo, hosting, preview
 

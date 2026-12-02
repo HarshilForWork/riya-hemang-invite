@@ -60,11 +60,17 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 .gt-top { padding-block: 32px 14px; }
 .gt-eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.gt-top h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 6vw, 3.5rem); line-height: 1.02; margin: 6px 0 8px; text-wrap: balance; }
-.gt-sub { color: var(--muted); max-width: 70ch; margin: 0; }
+.gt-top h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.02; margin: 6px 0 8px; text-wrap: balance; }
+.gt-sub { color: var(--muted); font-size: 14px; max-width: 70ch; margin: 0; }
 
 .gt-filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-block: 1px solid var(--line); }
-.gt-filters-in { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding-block: 10px; }
+.gt-filters-in { display: grid; gap: 10px; padding-block: 10px; }
+.gt-frow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.gt-fmore { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding-bottom: 4px; }
+.gt-ftog { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.gt-ftog:hover { border-color: var(--muted); }
+.gt-ftog::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: 0.7; }
+.gt-ftog[aria-expanded="true"]::after { transform: translateY(1px) rotate(-135deg); }
 .gt-fgroup { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .gt-flabel { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-right: 2px; }
 .gt-chip { font: inherit; font-size: 13px; line-height: 1.3; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -91,11 +97,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .gt-showing { margin-left: 0; width: 100%; }
 }
 
-.gt-sec { padding-block: 30px; border-top: 1px solid var(--line); scroll-margin-top: 104px; }
+.gt-sec { padding-block: 26px; border-top: 1px solid var(--line); scroll-margin-top: 104px; }
 @media (max-width: 760px) { .gt-sec { scroll-margin-top: 12px; } }
 .gt-sec.first { border-top: 0; padding-top: 6px; }
-.gt-sec h2 { font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.1; margin: 0 0 4px; text-wrap: balance; }
-.gt-sec h3 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; line-height: 1.15; margin: 0; }
+.gt-sec h2 { font-family: var(--serif); font-weight: 400; font-size: 1.65rem; line-height: 1.1; margin: 0 0 4px; text-wrap: balance; }
+.gt-sec h3 { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; line-height: 1.15; margin: 0; }
 .gt-lede { color: var(--muted); margin: 0 0 16px; max-width: 72ch; }
 .gt-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; max-width: 80ch; }
 .gt-empty { color: var(--muted); font-style: italic; margin: 8px 0; }
@@ -103,7 +109,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .gt-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
 @media (max-width: 720px) { .gt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .gt-tile { padding: 14px 12px 16px 0; border-bottom: 1px solid var(--line); min-width: 0; }
-.gt-tile b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gt-tile b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .gt-tile .l { display: block; font-size: 14px; margin-top: 6px; }
 .gt-tile .s { display: block; font-size: 12.5px; color: var(--muted); }
 .gt-tile.warn b { color: var(--warn); }
@@ -136,9 +142,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .gt-slot-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
 .gt-when { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .gt-day { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
-.gt-time { font-family: var(--serif); font-size: 1.8rem; line-height: 1; }
+.gt-time { font-family: var(--serif); font-size: 1.4rem; line-height: 1; }
 .gt-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.gt-count b { font-family: var(--serif); font-weight: 400; font-size: 1.8rem; line-height: 1; color: var(--ink); margin-right: 4px; }
+.gt-count b { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; line-height: 1; color: var(--ink); margin-right: 4px; }
 .gt-slot.unset .gt-time { color: var(--warn); font-size: 1.35rem; }
 .gt-bar { display: flex; height: 12px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
 .gt-bar i { display: block; height: 100%; box-shadow: inset -1px 0 0 var(--bg); }
@@ -151,7 +157,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .gt-rooms { display: grid; grid-template-columns: 1fr; gap: 26px 40px; margin-bottom: 26px; }
 @media (min-width: 900px) { .gt-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .gt-room { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.gt-room .big { font-family: var(--serif); font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gt-room .big { font-family: var(--serif); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .gt-room .big small { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-left: 6px; }
 .gt-room p { margin: 0; font-size: 14px; }
 .gt-room .sub { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-top: 4px; }
@@ -308,8 +314,57 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .pl-issues { margin-top: 26px; }
 .pl-issues .gt-issue .pl-btn { justify-self: start; font-size: 13px; padding: 3px 12px; }
 
+/* folded sections: closed until tapped */
+.gt-more { border-top: 1px solid var(--line); scroll-margin-top: 104px; }
+.gt-more:last-child { border-bottom: 1px solid var(--line); }
+.gt-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 13px; }
+.gt-more > summary::-webkit-details-marker { display: none; }
+.gt-more > summary::after { content: ""; flex: none; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); margin-right: 4px; }
+.gt-more[open] > summary::after { transform: rotate(-135deg); }
+.gt-more > summary h2 { font-size: 1.3rem; margin: 0; }
+.gt-more > summary > span { font-size: 14px; font-weight: 600; }
+.gt-more > summary:hover h2, .gt-more > summary:hover > span { color: var(--accent); }
+.gt-more > .gt-in { padding-bottom: 26px; }
+.gt-sec.folds { padding-block: 8px 40px; }
 .gt-tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; max-width: 270px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
 .gt-tip b { display: block; font-weight: 600; }
+/* arriving / leaving switch, one chart and one list */
+.gt-flowbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 14px; }
+.gt-flowbar .gt-legend { margin: 0; }
+.gt-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sunk); }
+.gt-seg button { font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 6px 18px; cursor: pointer; }
+.gt-seg button:hover { color: var(--ink); }
+.gt-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.gt-cap { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+#flow-list { margin-top: 20px; }
+.gt-chart .hit { cursor: pointer; }
+.gt-slot { scroll-margin-top: 104px; }
+@media (max-width: 760px) { .gt-slot { scroll-margin-top: 12px; } }
+.gt-slot.flash { animation: gt-flash 1.6s ease-out; }
+@keyframes gt-flash { from { background: var(--warn-bg); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .gt-slot.flash { animation: none; } }
+/* tap targets: family names, summary tiles, table names */
+button.gt-fam { font: inherit; font-size: 13px; color: inherit; border: 0; cursor: pointer; text-align: left; }
+button.gt-fam:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+button.gt-tile { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; width: 100%; }
+button.gt-tile:hover .l { color: var(--accent); }
+button.gt-tile[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600; }
+.gt-link { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.gt-link:hover { color: var(--accent); text-decoration-color: currentColor; }
+/* family card: a bottom sheet on phones, a centred card on bigger screens */
+.gt-sheet { border: 0; padding: 0; width: min(440px, 100%); max-width: 100%; max-height: 85vh; background: var(--surface); color: var(--ink); border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); }
+.gt-sheet::backdrop { background: rgba(20, 14, 8, 0.42); }
+@media (max-width: 600px) { .gt-sheet { margin: auto 0 0; width: 100%; border-radius: 16px 16px 0 0; } }
+.gt-sheet-in { display: grid; gap: 16px; padding: 20px max(20px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+.gt-sheet-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.gt-sheet h3 { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; line-height: 1.05; margin: 0; text-wrap: balance; }
+.gt-sheet .sub { display: flex; align-items: center; gap: 7px; margin-top: 6px; color: var(--muted); font-size: 14px; }
+.gt-x { font: inherit; font-size: 22px; line-height: 1; width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: var(--sunk); color: var(--ink); cursor: pointer; }
+.gt-sheet dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 18px; margin: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.gt-sheet dt { color: var(--muted); font-size: 13px; padding-top: 2px; }
+.gt-sheet dd { margin: 0; font-size: 15px; }
+.gt-sheet dd small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -328,87 +383,74 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <main class="gt-wrap" id="view-guests">
   <section class="gt-sec first" id="summary" aria-label="Summary"><div class="gt-tiles" id="tiles"></div></section>
 
-  <section class="gt-sec" id="in-out">
-    <h2>Check-ins and check-outs</h2>
-    <p class="gt-lede">Guests arriving and leaving at each time in the tracker, split by how they travel. Both charts use the same scale, so bars can be compared across them. Hover or tap a bar for the families.</p>
-    <div class="gt-legend" id="bars-legend"></div>
-    <div class="gt-two">
-      <figure class="gt-fig"><h3>Check-ins</h3><div class="gt-chart" id="chart-in"></div></figure>
-      <figure class="gt-fig"><h3>Check-outs</h3><div class="gt-chart" id="chart-out"></div></figure>
+  <section class="gt-sec" id="in-out" aria-label="Arrivals and departures">
+    <div class="gt-flowbar">
+      <div class="gt-seg" role="group" aria-label="Show">
+        <button type="button" data-flow="in" aria-pressed="true">Arriving</button>
+        <button type="button" data-flow="out" aria-pressed="false">Leaving</button>
+      </div>
+      <div class="gt-legend" id="bars-legend"></div>
     </div>
-    <p class="gt-note" id="bars-note"></p>
+    <figure class="gt-fig">
+      <div class="gt-chart" id="chart-flow"></div>
+      <figcaption class="gt-cap">Tap a bar to jump to that time, or a name for the family's details.</figcaption>
+    </figure>
+    <div id="flow-list"></div>
   </section>
 
-  <section class="gt-sec" id="movements">
-    <div class="gt-legend" id="legend"></div>
-    <div class="gt-two">
-      <div id="arrivals-col">
-        <h2>Arrivals</h2>
-        <p class="gt-lede">Grouped by check-in date and time.</p>
-        <div id="arrivals"></div>
-      </div>
-      <div id="departures-col">
-        <h2>Departures</h2>
-        <p class="gt-lede">Grouped by check-out date and time.</p>
-        <div id="departures"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="gt-sec" id="stays">
-    <h2>Rooms and nights</h2>
+  <section class="gt-sec folds" aria-label="More details">
+  <details class="gt-more" id="stays"><summary><h2>Rooms and nights</h2></summary><div class="gt-in">
     <p class="gt-lede">Who sleeps in Nadiad each night, from the check-in and check-out dates. Room numbers come from the “Stay on 26th” column.</p>
     <div class="gt-rooms" id="rooms"></div>
     <h3 class="gt-h3gap">Length of stay</h3>
     <div class="gt-tablewrap"><table class="gt-table" id="patterns" style="min-width: 520px"></table></div>
-  </section>
+  </div></details>
 
-  <section class="gt-sec" id="gaps">
-    <h2>Needs a look</h2>
+  <details class="gt-more" id="gaps"><summary><h2>Needs a look</h2></summary><div class="gt-in">
     <p class="gt-lede">Blanks and mismatches in the tracker, worth filling in before rooms and pickups are fixed.</p>
     <div class="gt-issues" id="issues"></div>
     <h3 class="gt-h3gap">About the sheet itself</h3>
     <div class="gt-issues" id="sheet-issues"></div>
-  </section>
+  </div></details>
 
-  <section class="gt-sec" id="families">
-    <h2>All families</h2>
+  <details class="gt-more" id="families"><summary><h2>All families</h2></summary><div class="gt-in">
     <p class="gt-lede">Tap a column heading to sort.</p>
     <div class="gt-tablewrap"><table class="gt-table" id="table"></table></div>
-  </section>
+  </div></details>
 
-  <section class="gt-sec" id="tickets">
-    <h2>Tickets booked</h2>
+  <details class="gt-more" id="tickets"><summary><h2>Tickets booked</h2></summary><div class="gt-in">
     <p class="gt-lede">From the ticket list in the workbook. These are named passengers, not families, so the filters don't apply here.</p>
     <div class="gt-tix" id="tix"></div>
-  </section>
+  </div></details>
 
-  <section class="gt-sec" id="trains">
-    <h2>Train options in the sheet</h2>
+  <details class="gt-more" id="trains"><summary><h2>Train options in the sheet</h2></summary><div class="gt-in">
     <p class="gt-lede">Overnight trains are shown on the day they actually arrive or leave.</p>
     <div class="gt-tablewrap"><table class="gt-table" id="trains-table" style="min-width: 680px"></table></div>
     <h3 class="gt-h3gap">Who's handling what</h3>
     <dl class="gt-tasks" id="tasks"></dl>
+  </div></details>
   </section>
 </main>
 
 <main class="gt-wrap" id="view-plan" hidden>
   <section class="gt-sec first" id="bus">
     <h2>Bus at the station</h2>
-    <p class="gt-lede">Each bar is one bus trip at Nadiad station: train guests getting off when they arrive, or getting on to go home, at the times in the tracker. Every trip has to fit on one bus. Trips between the venue and Vadtal aren't counted. This uses every family; the filters on the other tab don't apply.</p>
+    <p class="gt-lede">Train guests getting off or on at Nadiad station, trip by trip. Each trip has to fit on one bus.</p>
     <div class="bus-top">
       <label class="pl-num">Seats on the bus <input type="number" id="bus-seats" min="1" max="200" step="1" value="56" inputmode="numeric"></label>
       <div class="bus-verdict" id="bus-verdict" aria-live="polite"></div>
     </div>
     <div class="gt-legend" id="bus-legend"></div>
     <div class="gt-chart" id="bus-chart"></div>
-    <div class="bus-runs" id="bus-runs"></div>
-    <p class="gt-note" id="bus-note"></p>
+    <details class="gt-more"><summary><span>Families on each trip</span></summary><div class="gt-in">
+      <div class="bus-runs" id="bus-runs"></div>
+      <p class="gt-note" id="bus-note"></p>
+    </div></details>
   </section>
 
   <section class="gt-sec" id="planner">
     <h2>Room planner</h2>
-    <p class="gt-lede">Pick a family on the left, then press <b>Put here</b> on a room. On a computer you can also drag families into rooms and drag names between rooms. Use − and + on a name to change how many sleep there.</p>
+    <p class="gt-lede">Pick a family, then tap <b>Put here</b> on a room. On a computer you can drag them too.</p>
     <div class="pl-bar">
       <div class="pl-days" role="group" aria-label="Day" id="pl-days"></div>
       <span class="pl-save" id="pl-save" aria-live="polite"></span>
@@ -424,7 +466,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   </section>
 </main>
 
-<footer class="gt-wrap gt-foot">
+<footer class="gt-wrap gt-foot" hidden>
   <div class="gt-load">
     <label class="gt-btn" for="file">Load a newer tracker (.xlsx)<input type="file" id="file" accept=".xlsx,.xlsm,.xls"></label>
     <span class="gt-status" id="load-status"></span>
@@ -437,6 +479,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <pattern id="gt-h-unknown" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="hb-unknown"/><rect width="2" height="5" class="hf-unknown"/></pattern>
 </defs></svg>
 <div class="gt-tip" id="tip" hidden></div>
+<dialog class="gt-sheet" id="fam-sheet" aria-labelledby="fam-title"><div class="gt-sheet-in" id="fam-body"></div></dialog>
 
 <script type="application/json" id="seed">{"file":"Wedding_Guest_RSVP_Tracker_2027 (2).xlsx","saved":"01 Dec 2026","sheets":[{"name":"Wedding RSVP Tracker","rows":[["Brother's Wedding Guest RSVP & Travel Tracker (Jan 26 - Jan 27, 2027)"],[],["Invitee / Family Name","No. of Guests","Traveling on 26th","Mode of Travel (26th)","Stay on 26th ","Traveling on 27th","Mode of Travel (27th)","Stay Required","Notes / Remarks","Check In Date ","Check in Time","Check Out date","Check out Time"],["Bhimji Bhai",10,"Yes",null,"1,2",null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Shambhu Bapa",2,"Yes",null,3,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Laxmidas",4,"No",null,null,null,"unknown","Yes"],["Vadala family",9,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Borivali",2,"No",null,null,null,"Train","Yes"],["Darshana Fui ",2,"Yes",null,4,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Alpa fui",3,"Yes",null,5,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Anita",4,"Yes",null,6,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Daksha",1,"No",null,null,null,"Train","Yes"],["Vimda",2,"No",null,null,null,"Car/Unknown","Yes"],["Chandra",2,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Sunita",2,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Maiya fui",1,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Shanta Fui",1,"No",null,null,null,"Train","Yes",null,"26th","8.30 PM","28th","7.00 AM"],["Naresh Bhuj",1,"No",null,null,null,"unknown","Yes",null,"27th","10.00 AM"],["Raja",5,"Yes",null,null,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Dipesh",6,"Yes",null,"7,8",null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Bapa",3,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Kalpesh kasturi",2,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Nilesh",4,null,null,null,null,"Train","Yes",null,"27th","5.30 AM","28th","7.00 AM"],["Pradip",4,"No",null,null,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Jyoti",4,"Yes",null,9,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Pary Nanana",8,"No",null,null,null,"Car","No",null,"27th","10.00 AM","27th","11.00 PM"],["Mayuri",4,"Yes",null,10,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Damji Bhai Valley",2,"No",null,null,null,"Car/Unknown","No",null,"27th","10.00 AM"],["papu and bhilad",4,"No",null,null,null,"unknown","Yes"],["Gamai",20,"No",null,null,null,"Car","No","Give one hall room ot them ","27th","10.00 AM","27th","11.00 PM"],["Sureshmama",1,"No",null,null,null,"Unknown","Yes",null,"27th","5.30 AM"],["Sakrimasi",4,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Sakshi, Deena",4,"Yes",null,11,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Hemang friend",20,"No",null,null,null,"unknown","Yes"],["Total Guests",141],[],["Tasks "],[],["Transportation from Station to Venue","Karan / Sumeer "],["Stay at Vadtal","Harish/ Pratham"],["Transportation from Venue to Stay","Pratik/ Harsh "],["Management at Venue ","Harshil/ Shlok"],[],["Train Options for 26th "],["Shatabdi Plus "],[],[],[],[],[],[],[],[],[],[],[],[null,null,null,null,null,"Bombay -- Nadiad "],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"26th January 2027","Gujarat Mail",12901,"Sleeper - 310\n3 AC - 735","Dadar - Evening 9.40 PM","Nadiad - Early Morning 4.08 AM"],[],[],[null,null,null,null,null,"Nadiad -- Bombay"],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"27th January","Gujarat Mail",12092,"3 AC - 785","Nadiad - Night of wedding 11.30 PM","Bandra - Evening 6.15 AM"],["For guests on 27th ",null,null,null,null,"28th January 2027","Gujarat Superfast express",22954,"CC - 655","Nadiad - Morning 7.52 AM","Bandra - Evening 4.04 PM"],["shatabdi plus below option ",null,null,null,null,"28th January 2027","Saurashtra express",19016,"\n3 AC - 735","Nadiad - Morning 8.47 AM","Dadar - 7.20 PM"],[],[],[],[null,null,null,null,null,null,null,"Family"],[],[],[null,null,null,null,null,"Bombay -- Nadiad "],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"26th January 2027","Dee Garibrath",12216,"3 AC - 580","Bandra - Afternoon 12 PM","Nadiad - Evening 5.48 PM"],[null,null,null,null,null,"26th January 2027","Gujarat Mail",12901,"Sleeper - 310\n3 AC - 735","Dadar - Evening 9.40 PM","Nadiad - Early Morning 4.08 AM"],[],[],[null,null,null,null,null,"Nadiad -- Bombay"],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"27th January","Gujarat Mail",12092,"3 AC - 785","Nadiad - Night of wedding 11.30 PM","Bandra - Morning 6.15 AM"],[null,null,null,null,null,"27th January","BVC BDTS SF Express",12972,"3 AC - 785","Nadiad - Post wedding 12.38 AM","Bandra - Morning 8.20 AM"],[null,null,null,null,null,"28th January 2027","Gujarat Superfast express",22954,"CC - 655","Nadiad - Morning 7.52 AM","Bandra - Evening 4.04 PM"],[null,null,null,null,null,"28th January 2027","Saurashtra express",19016,"\n3 AC - 735","Nadiad - Morning 8.47 AM","Dadar - 7.20 PM"],[null,null,null,null,null,"28th January 2027","MMCT Double Decker",12932,"CC-655","Nadiad - Morning 6.17 AM","Mumbai Central - 1.05 PM "],[],[],[],[],[],["Return on 28th for guests "],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],["Another Departure Option for family "]]},{"name":"Sheet1","rows":[[],[],[],[],[],[],[null,null,null,null,null,"tickets",null,"Bombay To Nadiad"],[],[null,null,null,null,null,"Sr. No","Travel Date","train No","Train name","Passenger Name",null,null,"Boarding ","Destination"],[null,null,null,null,null,1,46048,12216,"DEE Garibrath","Chetna praful bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,2,46048,12216,"DEE Garibrath","Harshil Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,3,46048,12216,"DEE Garibrath","Bhimji Damji Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,4,46048,12216,"DEE Garibrath","Saraswatiben Bhimji Bhanushali ",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,5,46048,12216,"DEE Garibrath","Harsh Praful Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,6,46048,12216,"DEE Garibrath","Mayuri Pratap Gajra ",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,7,46048,12216,"DEE Garibrath","Hemang Praful Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,8,46048,12216,"DEE Garibrath","Parvati Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,9,46048,12216,"DEE Garibrath","Nishtha Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,10,46048,12216,"DEE Garibrath","Mayaben Nainsi Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,11,46048,12216,"DEE Garibrath","Pratap Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,12,46048,12216,"DEE Garibrath","Hemlata Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,13,46048,12216,"DEE Garibrath","Jaykumar Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,14,46048,12216,"DEE Garibrath","Dipika Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,15,46048,12216,"DEE Garibrath","Jitendra Sambhulal Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,16,46048,12216,"DEE Garibrath","Shambhuram Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[],[],[null,null,null,null,null,"tickets",null,"Nadiad To Bombay "],[],[null,null,null,null,null,"Sr. No","Travel Date","train No","Train name","Passenger Name",null,null,"Boarding ","Destination"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Chetna praful bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Harshil Mahendra Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Parvati Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Bhimji Damji Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Saraswatiben Bhimji Bhanushali ",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Nishtha Mahendra Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Mayaben Nainsi Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Jitendra Sambhulal Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Shambhuram Bhanushali",null,null,"Nadiad","Mumbai Central"]]}]}</script>
 <script>
@@ -667,7 +710,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   /* ---------- state and filters ---------- */
   const SEED = JSON.parse(document.getElementById("seed").textContent);
   let D = null, SRC = null, lastList = [];
-  let view = "guests", planDirty = true;
+  let view = "guests", planDirty = true, filtersOpen = false, flow = "in";   // flow: the Arriving / Leaving switch
   const F = { mode: new Set(), arrive: new Set(), leave: new Set(), stay: new Set(), q: "" };
   const keyIn = (g) => (g.inDay == null ? "none" : String(g.inDay));
   const keyOut = (g) => (g.outDay == null ? "none" : String(g.outDay));
@@ -698,6 +741,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         b.addEventListener("click", () => {
           if (F[key].has(v)) F[key].delete(v); else F[key].add(v);
           b.setAttribute("aria-pressed", String(F[key].has(v)));
+          filterCount();
           renderAll();
         });
         bindTip(b, [`${labelOf(v)}: ${n} guests`, F[key].size ? "Click to add or remove from the filter" : "Click to show only these"]);
@@ -711,42 +755,79 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     search.addEventListener("input", () => { F.q = search.value.trim().toLowerCase(); renderAll(); });
     const reset = h("button", { type: "button", class: "gt-reset", id: "reset" }, "Clear filters");
     reset.addEventListener("click", () => { for (const k of ["mode", "arrive", "leave", "stay"]) F[k].clear(); F.q = ""; renderFilters(); renderAll(); });
-    box.replaceChildren(
+    const more = h("div", { class: "gt-fmore", id: "fmore" },
       group("Travel", "mode", modesIn(all), (v) => v, modeClass),
       group("Arrives", "arrive", dayKeys(all, keyIn), dayLabel),
       group("Leaves", "leave", dayKeys(all, keyOut), dayLabel),
       group("Stay needed", "stay", stayVals, (v) => v),
-      h("div", { class: "gt-fgroup" }, search, reset),
-      h("span", { class: "gt-showing", id: "showing", "aria-live": "polite" }),
-    );
+      reset);
+    more.hidden = !filtersOpen;
+    const tog = h("button", { type: "button", class: "gt-ftog", id: "ftog", "aria-expanded": String(filtersOpen), "aria-controls": "fmore" });
+    tog.addEventListener("click", () => {
+      filtersOpen = !filtersOpen;
+      more.hidden = !filtersOpen;
+      tog.setAttribute("aria-expanded", String(filtersOpen));
+    });
+    box.replaceChildren(h("div", { class: "gt-frow" }, search, tog, h("span", { class: "gt-showing", id: "showing", "aria-live": "polite" })), more);
+    filterCount();
+  }
+  function filterCount() {
+    const n = ["mode", "arrive", "leave", "stay"].reduce((a, k) => a + F[k].size, 0);
+    const tog = $("#ftog");
+    if (tog) tog.textContent = n ? `Filters · ${n}` : "Filters";
   }
 
   /* ---------- sections ---------- */
-  function famChip(g, extra) {
-    const el = h("span", { class: "gt-fam", tabindex: "0" }, h("span", { class: "dot " + modeClass(g.mode) }), g.family, h("span", { class: "n" }, g.guestsMissing ? "?" : g.guests));
-    bindTip(el, () => [
-      `${g.family} · ${g.guestsMissing ? "guest count missing" : plural(g.guests, "guest", "guests")}`,
-      `Travel: ${g.mode}`,
-      `Arrives: ${g.inDay == null ? "not set" : `${fmtDay(g.inDay)}, ${fmtTime(g.inMin)}`}`,
-      `Leaves: ${g.outDay == null ? "not set" : `${fmtDay(g.outDay)}, ${fmtTime(g.outMin)}`}`,
-      `Stay needed: ${g.stay}${g.room26 ? ` · room ${g.room26} on the 26th` : ""}`,
-      ...(g.notes ? [`Note: ${g.notes}`] : []),
-      ...(extra || []),
-    ]);
-    return el;
+  function famChip(g) {
+    return h("button", { type: "button", class: "gt-fam", "aria-haspopup": "dialog", onclick: () => openFamily(g) },
+      h("span", { class: "dot " + modeClass(g.mode) }), g.family, h("span", { class: "n" }, g.guestsMissing ? "?" : g.guests));
   }
 
+  /* ---------- family card: tap a name anywhere ---------- */
+  const sheet = $("#fam-sheet");
+  function openFamily(g) {
+    const when = (d, m) => (d == null ? "Not set yet" : `${fmtDay(d)}, ${m == null ? "time not set" : fmtTime(m)}`);
+    const trains = (which) => {
+      const d = which === "in" ? g.inDay : g.outDay, m = which === "in" ? g.inMin : g.outMin;
+      if (g.mode !== "Train") return null;
+      const ts = trainsNear(d, m, which).map((t) => which === "in"
+        ? `${t.no} ${t.name}, arrives ${fmtTime(t.arrMin)}${t.arrDay !== d ? ` (${fmtDay(t.arrDay)})` : ""}`
+        : `${t.no} ${t.name}, leaves ${fmtTime(t.depMin)}${t.depDay !== d ? ` (${fmtDay(t.depDay)})` : ""}`);
+      return ts.length ? h("small", null, ts.join("; ")) : null;
+    };
+    const row = (k, ...v) => [h("dt", null, k), h("dd", null, ...v)];
+    const close = h("button", { type: "button", class: "gt-x", "aria-label": "Close", onclick: () => sheet.close() }, "\u00d7");
+    $("#fam-body").replaceChildren(
+      h("div", { class: "gt-sheet-head" },
+        h("div", null,
+          h("h3", { id: "fam-title" }, g.family),
+          h("div", { class: "sub" }, h("span", { class: "dot " + modeClass(g.mode) }),
+            `${g.guestsMissing ? "Guest count missing" : plural(g.guests, "guest", "guests")} \u00b7 ${g.mode}`)),
+        close),
+      h("dl", null,
+        row("Arrives", when(g.inDay, g.inMin), trains("in")),
+        row("Leaves", when(g.outDay, g.outMin), trains("out")),
+        row("Stay", g.stay === "Not filled" ? "Not filled in" : g.stay, g.room26 ? h("small", null, `Room ${g.room26} on the 26th`) : null),
+        g.notes ? row("Notes", g.notes) : null));
+    tip.hidden = true;
+    if (typeof sheet.showModal === "function") { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute("open", "");
+    close.focus();
+  }
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });   // tap outside the card
+
+  // Tiles after the first are filters too: tap "need a stay" or an arrival day to show just those families.
   function renderTiles(L) {
-    const tile = (n, label, sub, warn) => h("div", { class: "gt-tile" + (warn && n ? " warn" : "") }, h("b", null, n), h("span", { class: "l" }, label), h("span", { class: "s" }, sub));
+    const tile = (n, label, sub, key, val) => {
+      const kids = [h("b", null, n), h("span", { class: "l" }, label), h("span", { class: "s" }, sub)];
+      if (!key) return h("div", { class: "gt-tile" }, kids);
+      const toggle = () => { if (F[key].has(val)) F[key].delete(val); else F[key].add(val); renderFilters(); renderAll(); };
+      return h("button", { type: "button", class: "gt-tile", "aria-pressed": String(F[key].has(val)), onclick: toggle }, kids);
+    };
     const part = (f) => L.filter(f);
     const tiles = [tile(sum(L), "guests", fams(L.length))];
     const stay = part((g) => g.stay === "Yes");
-    tiles.push(tile(sum(stay), "need a stay", fams(stay.length)));
-    for (const k of dayKeys(L, keyIn).filter((k) => k !== "none")) { const p = part((g) => keyIn(g) === k); tiles.push(tile(sum(p), `arrive ${fmtDay(+k)}`, fams(p.length))); }
-    for (const k of dayKeys(L, keyOut).filter((k) => k !== "none")) { const p = part((g) => keyOut(g) === k); tiles.push(tile(sum(p), `leave ${fmtDay(+k)}`, fams(p.length))); }
-    const noIn = part((g) => g.inDay == null), noOut = part((g) => g.outDay == null);
-    tiles.push(tile(sum(noIn), "no arrival date yet", fams(noIn.length), true));
-    tiles.push(tile(sum(noOut), "no departure date yet", fams(noOut.length), true));
+    tiles.push(tile(sum(stay), "need a stay", fams(stay.length), "stay", "Yes"));
+    for (const k of dayKeys(D.guests, keyIn).filter((k) => k !== "none")) { const p = part((g) => keyIn(g) === k); tiles.push(tile(sum(p), `arrive ${fmtDay(+k)}`, fams(p.length), "arrive", k)); }
     $("#tiles").replaceChildren(...tiles);
   }
 
@@ -798,12 +879,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       });
       if (c.total) svg.append(s("text", { class: "lbl", x: cx, y: y(c.total) - 7, "text-anchor": "middle" }, c.total));
       const ty = H - M.b + 18;
-      const t1 = band < 66 ? c.t1.replace(":00", "").replace(" ", "") : c.t1;   // "10:00 AM" -> "10AM" when columns are narrow
+      const t1 = band < 66 && /\d/.test(c.t1) ? c.t1.replace(":00", "").replace(" ", "") : c.t1;   // "10:00 AM" -> "10AM" when columns are narrow
       svg.append(s("text", { class: "xt" + (c.none ? " none" : ""), x: cx, y: ty, "text-anchor": "middle" }, t1));
       svg.append(s("text", { class: "xd", x: cx, y: ty + 15, "text-anchor": "middle" }, c.t2));
       if (c.t3) svg.append(s("text", { class: "xd", x: cx, y: ty + 30, "text-anchor": "middle" }, c.t3));
       const hit = s("rect", { class: "hit", x, y: M.t - 12, width: band, height: H - M.t + 8 });
       bindTip(hit, c.tip);
+      if (o.onPick) hit.addEventListener("click", () => o.onPick(c));
       hits.push(hit);
     });
     if (o.ref) {
@@ -839,18 +921,18 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const step = niceStep(max / 4), top = Math.ceil(max / step) * step;
     const slots = Math.max(A.length, B.length, 3);
     $("#bars-legend").replaceChildren(...legendItems(modesIn(L)));
-    for (const [el, cols, name] of [[$("#chart-in"), A, "Check-ins"], [$("#chart-out"), B, "Check-outs"]]) {
-      if (!cols.length) { el.replaceChildren(h("p", { class: "gt-empty" }, "No families match these filters.")); continue; }
-      columnChart(el, cols, { top, step, slots, label: `${name}: ` + cols.map((c) => `${c.t1} ${c.t2}, ${c.total} guests`).join("; ") });
-    }
-    const peak = (cols) => cols.filter((c) => !c.none).sort((a, b) => b.total - a.total)[0];
-    const pi = peak(A), po = peak(B);
-    const noIn = sum(L.filter((g) => g.inDay == null)), noOut = sum(L.filter((g) => g.outDay == null));
-    const bits = [];
-    if (pi) bits.push(`Busiest check-in: ${pi.total} guests, ${fmtDay(pi.day)} at ${fmtTime(pi.min)}.`);
-    if (po) bits.push(`Busiest check-out: ${po.total} guests, ${fmtDay(po.day)} at ${fmtTime(po.min)}.`);
-    if (noIn || noOut) bits.push(`${plural(noIn, "guest has", "guests have")} no check-in date yet and ${noOut} no check-out date; they're the last bar in each chart.`);
-    $("#bars-note").textContent = bits.join(" ");
+    // one direction at a time, on a scale shared by both so switching doesn't rescale
+    const cols = flow === "in" ? A : B, el = $("#chart-flow"), name = flow === "in" ? "Check-ins" : "Check-outs";
+    if (!cols.length) { el.replaceChildren(h("p", { class: "gt-empty" }, "No families match these filters.")); return; }
+    columnChart(el, cols, { top, step, slots, onPick: (c) => jumpToSlot(flow, c),
+      label: `${name}: ` + cols.map((c) => `${c.t1} ${c.t2}, ${c.total} guests`).join("; ") });
+  }
+  function jumpToSlot(which, c) {
+    const el = document.getElementById(`${which}-${c.none ? "unset" : c.day + "-" + (c.min ?? "x")}`);
+    if (!el) return;
+    tip.hidden = true;
+    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }
 
   function trainsNear(day, min, which) {
@@ -873,49 +955,41 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     return [...m.values()].sort((a, b) => (a.day == null) - (b.day == null) || a.day - b.day || (a.min ?? 1e4) - (b.min ?? 1e4));
   }
 
-  function renderSlots(el, S, which, max) {
+  function renderSlots(el, S, which) {
     if (!S.length) { el.replaceChildren(h("p", { class: "gt-empty" }, "No families match these filters.")); return; }
     el.replaceChildren(...S.map((sl) => {
-      const total = sum(sl.fam), byMode = new Map();
-      for (const g of sl.fam) byMode.set(g.mode, (byMode.get(g.mode) || []).concat(g));
+      const total = sum(sl.fam);
       const unset = sl.day == null;
-      const bar = h("div", { class: "gt-bar", role: "img", "aria-label": [...byMode].map(([m, fs]) => `${m} ${sum(fs)}`).join(", ") });
-      for (const m of modesIn(sl.fam)) {
-        const fs = byMode.get(m), n = sum(fs);
-        const seg = h("i", { class: modeClass(m), style: `width:${(n / max) * 100}%` });
-        bindTip(seg, [`${m}: ${plural(n, "guest", "guests")}`, fams(fs.length)]);
-        bar.append(seg);
-      }
+      // the train from the sheet, in one short line (travel modes show as the dots on the names)
       const trainGuests = sum(sl.fam.filter((g) => g.mode === "Train"));
       const hints = trainGuests ? trainsNear(sl.day, sl.min, which).map((t) => {
         const n = bookedOn(t);
-        return h("p", { class: "gt-hint" }, "Train in the sheet: ", h("b", null, `${t.no} ${t.name}`),
+        return h("p", { class: "gt-hint" }, h("b", null, `${t.no} ${t.name}`),
           which === "in"
-            ? ` reaches ${t.arrAt || "Nadiad"} ${fmtTime(t.arrMin)}${t.arrDay !== sl.day ? ` (${fmtDay(t.arrDay)})` : ""}`
-            : ` leaves ${t.depAt || "Nadiad"} ${fmtTime(t.depMin)}${t.depDay !== sl.day ? ` (${fmtDay(t.depDay)})` : ""}`,
-          n ? ` · ${n} tickets booked` : "");
+            ? ` · arrives ${fmtTime(t.arrMin)}${t.arrDay !== sl.day ? ` (${fmtDay(t.arrDay)})` : ""}`
+            : ` · leaves ${fmtTime(t.depMin)}${t.depDay !== sl.day ? ` (${fmtDay(t.depDay)})` : ""}`,
+          n ? ` · ${n} tickets` : "");
       }) : [];
-      const split = modesIn(sl.fam).map((m) => `${m} ${sum(byMode.get(m))}`).join(" · ");
       return h("div", { class: "gt-slot" + (unset ? " unset" : ""), id: `${which}-${unset ? "unset" : sl.day + "-" + (sl.min ?? "x")}` },
         h("div", { class: "gt-slot-head" },
           h("div", { class: "gt-when" },
             h("span", { class: "gt-time" }, unset ? (which === "in" ? "No check-in date" : "No check-out date") : fmtTime(sl.min)),
             unset ? null : h("span", { class: "gt-day" }, fmtDay(sl.day))),
-          h("div", { class: "gt-count" }, h("b", null, total), `guests · ${fams(sl.fam.length)}`)),
-        bar,
-        h("p", { class: "gt-hint" }, split),
+          h("div", { class: "gt-count" }, h("b", null, total), `${total === 1 ? "guest" : "guests"} · ${fams(sl.fam.length)}`)),
         hints,
         h("div", { class: "gt-fams" }, sl.fam.slice().sort((a, b) => b.guests - a.guests).map((g) => famChip(g))));
     }));
   }
 
   function renderMovements(L) {
-    const A = slotsOf(L, "in"), B = slotsOf(L, "out");
-    const max = Math.max(1, ...A.map((x) => sum(x.fam)), ...B.map((x) => sum(x.fam)));
-    $("#legend").replaceChildren(...legendItems(modesIn(L)));
-    renderSlots($("#arrivals"), A, "in", max);
-    renderSlots($("#departures"), B, "out", max);
+    renderSlots($("#flow-list"), slotsOf(L, flow), flow);
   }
+  for (const b of document.querySelectorAll("[data-flow]")) b.addEventListener("click", () => {
+    if (flow === b.dataset.flow) return;
+    flow = b.dataset.flow;
+    for (const x of document.querySelectorAll("[data-flow]")) x.setAttribute("aria-pressed", String(x === b));
+    renderBars(lastList); renderMovements(lastList);
+  });
 
   function renderRooms(L) {
     const night26 = L.filter((g) => g.inDay != null && g.inDay <= 26 && (g.outDay == null || g.outDay > 26));
@@ -986,7 +1060,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const blank = (txt) => h("span", { class: "blank" }, txt);
     const when = (d, m) => d == null ? blank("not set") : m == null ? [fmtDay(d), ", ", blank("time not set")] : `${fmtDay(d)}, ${fmtTime(m)}`;
     const COLS = [
-      { k: "family", label: "Family", v: (g) => g.family, s: (g) => g.family.toLowerCase() },
+      { k: "family", label: "Family", v: (g) => h("button", { type: "button", class: "gt-link", "aria-haspopup": "dialog", onclick: () => openFamily(g) }, g.family), s: (g) => g.family.toLowerCase() },
       { k: "guests", label: "Guests", num: true, v: (g) => (g.guestsMissing ? blank("?") : g.guests), s: (g) => g.guests },
       { k: "mode", label: "Travel", v: (g) => h("span", { class: "mode" }, h("span", { class: "dot " + modeClass(g.mode) }), g.mode), s: (g) => { const i = MODE_ORDER.indexOf(g.mode); return i < 0 ? 99 : i; } },
       { k: "in", label: "Arrives", v: (g) => when(g.inDay, g.inMin), s: (g) => (g.inDay == null ? 1e9 : at(g.inDay, g.inMin ?? 0)) },
@@ -1045,22 +1119,27 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     );
     // tasks
     $("#tasks").replaceChildren(...(D.tasks.length ? D.tasks.map((t) => h("div", null, h("dt", null, t.task), h("dd", null, t.who))) : [h("p", { class: "gt-empty" }, "No task list found.")]));
-    $("#src").textContent = `Built from ${SRC.file}${SRC.saved ? ` (${SRC.saved})` : ""}: ${fams(D.guests.length)}, ${sum(D.guests)} guests. Hover or tap a family for its details.`;
+    $("#src").textContent = SRC.live ? `Live from the RSVP sheet, as of ${SRC.saved}`
+      : SRC.saved ? `From the RSVP tracker, ${SRC.saved}` : "From the RSVP tracker";
   }
 
   function renderAll() {
     const L = D.guests.filter(passes);
     lastList = L;
     const shown = $("#showing");
-    if (shown) shown.textContent = L.length === D.guests.length ? `All ${fams(L.length)} · ${sum(L)} guests` : `Showing ${fams(L.length)} · ${sum(L)} of ${sum(D.guests)} guests`;
+    if (shown) shown.textContent = L.length === D.guests.length ? "" : `Showing ${fams(L.length)} · ${sum(L)} of ${sum(D.guests)} guests`;
     renderTiles(L); renderBars(L); renderMovements(L); renderRooms(L); renderIssues(L); renderTable(L);
   }
 
-  function setData(parsed, src) {
+  function setData(parsed, src, keepFilters) {
     D = parsed; SRC = src;
-    for (const k of ["mode", "arrive", "leave", "stay"]) F[k].clear();
-    F.q = "";
+    if (!keepFilters) {
+      for (const k of ["mode", "arrive", "leave", "stay"]) F[k].clear();
+      F.q = "";
+    }
+    const typing = document.activeElement && document.activeElement.id === "q";
     renderFilters(); renderStatic(); renderAll();
+    if (typing) { const q = $("#q"); q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} }
     planDirty = true;
     if (view === "plan") { renderBus(); renderPlan(); }
   }
@@ -1081,6 +1160,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const id = decodeURIComponent(location.hash.slice(1));
     let target = null;
     if (id) { try { target = document.getElementById(id); } catch (e) { target = null; } }
+    const fold = target && target.closest("details");
+    if (fold) fold.open = true;
     const next = id === "plan" || (target && $("#view-plan").contains(target)) ? "plan" : "guests";
     const moved = next !== view;
     view = next;
@@ -1755,10 +1836,31 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     e.target.value = "";
   });
 
+  /* ---------- live data: /api/travel reads the RSVP sheet (api/travel.py); the built-in copy stays if it can't ---------- */
+  let liveRows = JSON.stringify(SEED.sheets), liveAt = 0;
+  async function loadLive() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    liveAt = Date.now();
+    try {
+      const r = await fetch("/api/travel");
+      if (!r.ok) return;
+      const j = await r.json();
+      const parsed = parseWorkbook(j.sheets || []);
+      if (!parsed.guests.length) return;
+      const src = { file: j.file, live: true, saved: new Date(j.fetched || Date.now()).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) };
+      const rows = JSON.stringify(j.sheets);
+      if (rows === liveRows) { SRC = src; renderStatic(); return; }
+      liveRows = rows;
+      setData(parsed, src, true);
+    } catch (e) { /* offline, or not on the site: keep what's showing */ }
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - liveAt > 60000) loadLive(); });
+
   setData(parseWorkbook(SEED.sheets), { file: SEED.file, saved: SEED.saved ? `saved ${SEED.saved}` : "" });
   lastW = document.documentElement.clientWidth;
   route();
   startStore();
+  loadLive();
   window.__guestTravel = { get data() { return D; }, parseWorkbook };
 })();
 </script>
