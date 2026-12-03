@@ -11,8 +11,8 @@
 /* Two views on the hash: #guests (default) and #plan.
    Guests: summary tiles, check-in | check-out bar charts on one scale, arrivals | departures lists,
    rooms, gaps, the full table, then tickets and trains. Filters stick to the top on wide screens.
-   Plan: the station bus check against the seat count, then the room planner (families on the left,
-   room blocks on the right; stacks to one column on phones).
+   Plan: a red note for the families still to confirm, rooms to book, is everyone in a room, the room
+   board (everyone by name, room by room, a colour per family; tap or drag to move someone), the bus.
    Palette and type follow the invite site (cream, brown accent, Instrument Serif + Sans).
    Travel mode colours were checked with the dataviz palette validator on both surfaces;
    the two uncertain modes are hatched so they never rely on colour alone. */
@@ -36,20 +36,21 @@
   --bad-bg: #f9e0dd;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fam-sat: 58%; --fam-bg-l: 89%; --fam-dot-l: 42%;   /* a family's colour on the room board: hsl(hue sat light) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #1c1814; --surface: #25201b; --sunk: #312a23; --ink: #f0e7db; --muted: #b8a691;
     --line: rgba(240, 231, 219, 0.13); --accent: #dca86f; --on-accent: #1c1814;
     --train: #4a86d8; --car: #d9622b; --unknown: #8a8076;
-    --warn: #ebb35e; --warn-bg: #3a2c16; --ok: #6cc08b; --ok-bg: #1d3125; --bad: #f28b82; --bad-bg: #3d211e; color-scheme: dark;
+    --warn: #ebb35e; --warn-bg: #3a2c16; --ok: #6cc08b; --ok-bg: #1d3125; --bad: #f28b82; --bad-bg: #3d211e; --fam-sat: 30%; --fam-bg-l: 23%; --fam-dot-l: 64%; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #1c1814; --surface: #25201b; --sunk: #312a23; --ink: #f0e7db; --muted: #b8a691;
   --line: rgba(240, 231, 219, 0.13); --accent: #dca86f; --on-accent: #1c1814;
   --train: #4a86d8; --car: #d9622b; --unknown: #8a8076;
-  --warn: #ebb35e; --warn-bg: #3a2c16; --ok: #6cc08b; --ok-bg: #1d3125; --bad: #f28b82; --bad-bg: #3d211e; color-scheme: dark;
+  --warn: #ebb35e; --warn-bg: #3a2c16; --ok: #6cc08b; --ok-bg: #1d3125; --bad: #f28b82; --bad-bg: #3d211e; --fam-sat: 30%; --fam-bg-l: 23%; --fam-dot-l: 64%; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -161,6 +162,75 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .gt-room .big small { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-left: 6px; }
 .gt-room p { margin: 0; font-size: 14px; }
 .gt-room .sub { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-top: 4px; }
+/* rooms to book */
+.nd-cards { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); }
+@media (min-width: 720px) { .nd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+.nd-card { display: grid; gap: 7px; align-content: start; padding: 16px 0 18px; border-bottom: 1px solid var(--line); min-width: 0; }
+.nd-card .k { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.nd-card .nd-num { font-family: var(--serif); font-size: 2.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.nd-card .nd-num small { font-family: var(--sans); font-size: 15px; margin-left: 7px; }
+.nd-card .who { font-size: 14px; color: var(--muted); margin: 0; }
+.nd-card .st { justify-self: start; }
+.nd-card p { margin: 0; font-size: 14px; }
+.nd-card .alt { font-size: 13px; color: var(--muted); }
+.gt-lede a, .nd-card a { color: var(--accent); text-underline-offset: 3px; }
+.nd-peak { margin: 18px 0 0; max-width: 78ch; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--sunk); border-radius: 0 8px 8px 0; }
+.nd-peak b { font-weight: 600; }
+.nd-out { margin-top: 18px; }
+.nd-out h3 { font-family: var(--sans) !important; font-size: 12px !important; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px !important; }
+.nd-out ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; max-width: 80ch; font-size: 14px; }
+/* room allotment: the sheet's own rooms for the 26th, one tile each, in the sheet's order */
+.al-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 6px; }
+.al-sum p { margin: 0; max-width: 70ch; }
+.al-checks { margin: 16px 0 4px; }
+.al-key { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 12px; }
+.al-key button { font: inherit; font-size: 13px; color: var(--ink); background: var(--sunk); border: 1px solid transparent; border-radius: 999px; padding: 4px 12px 4px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.al-key button:hover { border-color: var(--muted); }
+.al-key button[aria-pressed="true"] { background: var(--surface); border-color: var(--accent); font-weight: 600; }
+.al-key b { font-variant-numeric: tabular-nums; }
+.al-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
+.al-dot.free { background: var(--ok); } .al-dot.night { background: var(--accent); } .al-dot.unk { background: var(--warn); }
+.al-dot.wed { background: transparent; box-shadow: inset 0 0 0 2px var(--muted); }
+.al-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; }
+.al-room { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 9px 10px 10px; display: grid; grid-template-rows: auto 1fr auto; gap: 7px; min-width: 0; }
+.al-room.free { box-shadow: inset 3px 0 0 var(--ok); }
+.al-room.night { box-shadow: inset 3px 0 0 var(--accent); }
+.al-room.unk { box-shadow: inset 3px 0 0 var(--warn); }
+.al-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px; min-width: 0; }
+.al-head b { font-size: 14px; white-space: nowrap; }
+.al-head span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.al-room ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; align-content: start; }
+.al-room li { display: grid; min-width: 0; line-height: 1.3; }
+.al-room li .nm { font-size: 14px; text-transform: capitalize; overflow-wrap: anywhere; }
+.al-room li .fm { font-size: 12px; color: var(--muted); justify-self: start; overflow-wrap: anywhere; }
+.al-room li.bad .fm { color: var(--warn); }
+.al-st { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 7px; line-height: 1.3; }
+.al-st.free { color: var(--ok); font-weight: 600; }
+.al-none { color: var(--muted); font-size: 14px; margin: 0; }
+.al-key:empty, .al-checks:empty { display: none; }
+.al-days { margin: 0 0 16px; }
+.al-groups { display: grid; gap: 22px; margin-top: 16px; }
+.al-group { display: grid; gap: 9px; min-width: 0; }
+.al-gh { font-family: var(--sans) !important; font-size: 12px !important; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 !important; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.al-gh small { font-size: 12.5px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.al-room.empty { border-style: dashed; background: transparent; grid-template-rows: auto 1fr; }
+.al-room.empty.spare .al-none { color: var(--ok); font-weight: 600; }
+.al-note { margin: 0; font-size: 12.5px; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+.al-room li .tm { font-size: 13px; }
+.al-room li.bad .nm { color: var(--warn); }
+#need-fams { margin-top: 18px; }
+#need-table td small { display: block; color: var(--muted); font-size: 12px; }
+#need-table td.dim { color: var(--muted); }
+#need-table td.bad, #need-table small.bad { color: var(--bad); }
+/* is everyone in a room? */
+a.gt-tile { color: inherit; text-decoration: none; }
+a.gt-tile:hover .l { text-decoration: underline; text-underline-offset: 3px; }
+.gt-tile b small { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-left: 2px; }
+.gt-tile.bad b { color: var(--bad); }
+.gt-tile.bad .s { color: var(--bad); }
+.ac-lists .nd-out ul { gap: 7px; }
+.ac-n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ac-ok { margin: 18px 0 0; color: var(--ok); font-weight: 600; }
 
 .gt-issues { display: grid; gap: 10px; }
 .gt-issue { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 11px 14px 12px; border-radius: 0 6px 6px 0; display: grid; gap: 7px; min-width: 0; }
@@ -222,97 +292,114 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .bus-top { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin: 0 0 14px; }
 .bus-verdict { margin: 0; font-size: 15px; max-width: 70ch; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .pl-num { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
-.pl-num input, .pl-room select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.pl-num input { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .pl-num input { width: 4.6em; font-size: 14px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
 .bus-runs { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 32px; }
 .bus-runs .st { justify-self: start; }
 .bus-runs .gt-slot { align-content: start; }
 
-/* room planner */
-.pl-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 16px; }
+/* day switch, buttons and messages */
 .pl-days { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
 .pl-days button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--muted); padding: 5px 14px; border-radius: 999px; cursor: pointer; }
 .pl-days button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .pl-save { font-size: 13px; color: var(--muted); }
 .pl-save.err { color: var(--warn); }
-.pl-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); margin-bottom: 16px; }
-@media (max-width: 720px) { .pl-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.pl-sum .gt-tile b { font-size: 2.2rem; }
-.pl-actions { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 0 0 12px; }
 .pl-btn { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .pl-btn:hover:not(:disabled) { border-color: var(--muted); }
 .pl-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .pl-btn.danger { color: var(--bad); border-color: var(--bad); }
 .pl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .pl-msg { margin: 0 0 14px; font-size: 14px; background: var(--sunk); border-radius: 6px; padding: 8px 12px; max-width: 80ch; }
-.pl-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 32px; align-items: start; }
-@media (max-width: 979.98px) {
-  /* keep the rooms close by on a phone: the family list scrolls inside its own box */
-  .pl-pool { max-height: 55vh; overflow: auto; border: 1px solid var(--line); padding: 12px; }
-}
-@media (min-width: 980px) {
-  .pl-layout { grid-template-columns: 290px minmax(0, 1fr); }
-  .pl-pool { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; padding-right: 6px; }
-}
-.pl-pool { display: grid; gap: 16px; align-content: start; min-width: 0; border-radius: 8px; }
-.pl-pool.drop { outline: 2px dashed var(--accent); outline-offset: 4px; }
-.pl-pool .pl-hint { margin: 0; font-size: 13px; color: var(--muted); }
-.pl-group h4 { margin: 0 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; display: inline-flex; justify-content: space-between; gap: 8px; width: 100%; }
-.pl-group > p, .pl-group details > p { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); }
-.pl-group summary { cursor: pointer; }
-.pl-group summary h4 { width: calc(100% - 22px); }
-.pl-list { display: grid; gap: 4px; margin-top: 4px; }
-.pl-fam { font: inherit; font-size: 14px; line-height: 1.3; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; }
-.pl-fam:hover:not(:disabled) { border-color: var(--muted); }
-.pl-fam .nm { flex: 1; min-width: 0; }
-.pl-fam .nm small { display: block; font-size: 12px; color: var(--muted); }
-.pl-fam .left { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; text-align: right; }
-.pl-fam .left small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
-.pl-fam[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
-.pl-fam.done { background: transparent; color: var(--muted); }
-.pl-fam.done .left { color: var(--ok); }
-.pl-fam:disabled { cursor: default; }
-.pl-blocks { display: grid; gap: 28px; min-width: 0; }
-.pl-block { display: grid; gap: 12px; min-width: 0; }
-.pl-block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 20px; border-top: 1px solid var(--line); padding-top: 14px; }
-.pl-block-head > div { min-width: 0; }
-.pl-block-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); max-width: 62ch; }
-.pl-place { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
-.pl-cfg { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--muted); }
-.pl-cfg .pl-num { font-size: 13px; }
-.pl-cfg .pl-num input { width: 4em; font-size: 13px; padding: 3px 6px; }
-.pl-stat { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pl-stat b { color: var(--ink); }
-.pl-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; }
-.pl-room { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 8px 9px 9px; display: grid; gap: 7px; align-content: start; min-width: 0; min-height: 104px; }
-.pl-room.drop { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.pl-room.held { background: var(--sunk); }
-.pl-room.over { border-color: var(--bad); }
-.pl-room-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.pl-room-head b { font-size: 14px; white-space: nowrap; }
-.pl-room select { font-size: 12px; padding: 2px 3px; }
-.pl-beds { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
-.pl-beds i { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--muted); opacity: 0.6; }
-.pl-beds i.on { background: var(--accent); border-color: var(--accent); opacity: 1; }
-.pl-beds .pl-free { margin-left: 6px; }
-.pl-free { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pl-free.bad { color: var(--bad); font-weight: 600; }
-.pl-pills { display: grid; gap: 4px; }
-.pl-pill { display: flex; align-items: center; gap: 2px; font-size: 13px; background: var(--sunk); border-radius: 5px; padding: 1px 2px 1px 8px; min-width: 0; }
-.pl-room.held .pl-pill { background: var(--surface); }
-.pl-pill[draggable="true"] { cursor: grab; }
-.pl-pill .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl-pill .ct { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 1.4em; text-align: center; }
-.pl-pill button, .pl-hold { font: inherit; color: var(--ink); background: none; border: 0; border-radius: 4px; cursor: pointer; }
-.pl-pill button { width: 26px; height: 26px; font-size: 15px; line-height: 1; }
-.pl-pill button:hover:not(:disabled) { background: var(--surface); }
-.pl-pill button:disabled { opacity: 0.3; cursor: default; }
-.pl-put { font: inherit; font-size: 13px; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 5px; padding: 5px 8px; cursor: pointer; text-align: left; }
-.pl-hold { font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; padding: 2px 0; justify-self: start; }
-.pl-hold:disabled { cursor: default; text-decoration: none; }
-.pl-heldnote { font-size: 13px; margin: 0; }
-.pl-issues { margin-top: 26px; }
-.pl-issues .gt-issue .pl-btn { justify-self: start; font-size: 13px; padding: 3px 12px; }
+/* room board: a chip for each person, a colour for each family (its row in the RSVP sheet, stepped round
+   the colour wheel), tap to pick and "Move here", or drag */
+.bd-room { grid-template-rows: none; align-content: start; }
+.bd-room.drop { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.bd-room.over { border-color: var(--bad); }
+.bd-room.held { background: var(--sunk); }
+.bd-room.dim { opacity: 0.35; }
+.bd-room .al-head b small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); white-space: normal; }
+.bd-room .al-head span.warn { color: var(--warn); font-weight: 600; }
+.bd-room .al-head span.bad { color: var(--bad); font-weight: 600; }
+.bd-fams { display: grid; gap: 6px; min-width: 0; }
+.bd-fam { background: hsl(var(--fh) var(--fam-sat) var(--fam-bg-l)); box-shadow: inset 3px 0 0 hsl(var(--fh) var(--fam-sat) var(--fam-dot-l)); border-radius: 6px; padding: 5px 6px 6px 10px; display: grid; gap: 5px; min-width: 0; }
+.bd-fam.nofam { background: var(--warn-bg); box-shadow: inset 3px 0 0 var(--warn); outline: 1px dashed var(--warn); outline-offset: -1px; }
+.bd-fam.dim { opacity: 0.35; }
+.bd-fh { font: inherit; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--ink); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
+.bd-fh .nm { overflow-wrap: anywhere; }
+.bd-fh small { font-weight: 400; color: var(--warn); }
+.bd-fh:hover:not(:disabled) .nm, .bd-fh[aria-pressed="true"] .nm { text-decoration: underline; text-underline-offset: 2px; }
+.bd-fh:disabled { cursor: default; }
+.bd-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.bd-chip { position: relative; font: inherit; font-size: 13px; line-height: 1.25; color: var(--ink); background: var(--surface); border: 1px solid transparent; border-radius: 5px; padding: 3px 7px; cursor: pointer; text-align: left; overflow-wrap: anywhere; min-width: 0; }
+.bd-chip[draggable="true"] { cursor: grab; }
+.bd-chip:hover:not(:disabled) { border-color: var(--muted); }
+.bd-chip.un { font-style: italic; color: var(--muted); }
+.bd-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.bd-chip.moved::after { content: ""; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--surface); }
+.bd-chip:disabled { cursor: default; opacity: 1; }
+.bd-to { font: inherit; font-size: 13px; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+.bd-warn { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--warn); }
+.bd-warn.bad { color: var(--bad); }
+.bd-new { border-style: dashed; background: transparent; }
+.bd-tray.bad { border-color: var(--bad); box-shadow: inset 3px 0 0 var(--bad); }
+.bd-tray .bd-fams { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); align-items: start; }
+.bd-all { margin: 0; }
+/* the list of families: problems first, tap one to light up its rooms */
+.bd-famsec { margin: 20px 0 4px; }
+.bd-famsec h3 small { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+.bd-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bd-lg { font: inherit; font-size: 13px; line-height: 1.3; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 11px 4px 8px; cursor: pointer; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; text-align: left; max-width: 100%; }
+.bd-lg:hover { border-color: var(--muted); }
+.bd-lg[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.bd-lg .sw, .bd-hl .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; background: hsl(var(--fh) var(--fam-sat) var(--fam-dot-l)); }
+.bd-lg .nm { overflow-wrap: anywhere; }
+.bd-lg .ct { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); }
+.bd-lg small { flex-basis: 100%; padding-left: 18px; font-size: 12px; color: var(--muted); }
+.bd-lg.bad { border-color: var(--bad); background: var(--bad-bg); }
+.bd-lg.bad .ct, .bd-lg.bad small { color: var(--bad); }
+.bd-lg.warn { border-color: var(--warn); }
+.bd-lg.warn small { color: var(--warn); }
+.bd-ok { margin-top: 10px; }
+.bd-ok > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
+.bd-hl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: hsl(var(--fh) var(--fam-sat) var(--fam-bg-l)); font-size: 14px; }
+.bd-hl > span:not(.sw) { flex: 1 1 220px; min-width: 0; }
+.bd-hl .pl-btn { font-size: 13px; padding: 4px 12px; }
+/* follow up: not confirmed in the RSVP sheet yet */
+.fu-tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bad); background: var(--bad-bg); border-radius: 999px; padding: 1px 7px; }
+.bd-lg.bad .fu-tag { background: var(--surface); }
+.fu-mark { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--bad); color: var(--bg); font-size: 11px; font-weight: 700; flex: none; }
+.fu-note { border-left: 3px solid var(--bad); background: var(--bad-bg); border-radius: 0 8px 8px 0; padding: 12px 16px 14px; display: grid; gap: 6px; }
+.fu-note h2 { color: var(--bad); }
+.fu-note h2 small { font-family: var(--sans); font-size: 13px; color: var(--ink); }
+.fu-note p { margin: 0; font-size: 14px; max-width: 75ch; }
+.fu-note ul { margin: 2px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; max-width: 90ch; }
+/* moves: the last one with Undo, the list with Put back, and the bar while people are picked */
+.bd-msg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 16px 0 0; }
+.bd-msg b { font-weight: 600; color: var(--warn); }
+.bd-msg.warn { background: var(--warn-bg); }
+.bd-msg .pl-btn { font-size: 13px; padding: 3px 12px; }
+.bd-changes { margin-top: 24px; display: grid; gap: 10px; }
+.bd-changes:empty { display: none; }
+.bd-changes h3 small { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+.bd-changes .pl-save { margin: 0; }
+.bd-chg { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+.bd-chg h4 { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); display: flex; gap: 10px; }
+.bd-chg h4 span { font-weight: 400; text-transform: none; letter-spacing: 0; }
+.bd-chg ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.bd-chg li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 14px; }
+.bd-chg li > span { min-width: 0; overflow-wrap: anywhere; }
+.bd-chg > .pl-btn { justify-self: start; font-size: 13px; padding: 4px 12px; }
+.bd-reset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+.pl-btn.sm { font-size: 12.5px; padding: 2px 10px; }
+.bd-copyrow { display: grid; gap: 8px; justify-items: start; }
+.bd-copy { width: 100%; font: 13px/1.45 ui-monospace, Consolas, monospace; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.bd-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--ink); color: var(--bg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.18); }
+.bd-bar p { margin: 0; font-size: 14px; min-width: 0; flex: 1 1 260px; overflow-wrap: anywhere; }
+.bd-bar small { display: block; font-size: 12px; opacity: 0.75; }
+.bd-bar-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.bd-bar .pl-btn { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 45%, transparent); }
+body.bd-selecting { padding-bottom: 104px; }
 
 /* folded sections: closed until tapped */
 .gt-more { border-top: 1px solid var(--line); scroll-margin-top: 104px; }
@@ -400,7 +487,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
 
   <section class="gt-sec folds" aria-label="More details">
   <details class="gt-more" id="stays"><summary><h2>Rooms and nights</h2></summary><div class="gt-in">
-    <p class="gt-lede">Who sleeps in Nadiad each night, from the check-in and check-out dates. Room numbers come from the “Stay on 26th” column.</p>
+    <p class="gt-lede">Who sleeps in Nadiad each night, from the check-in and check-out dates. Room numbers come from the “Stay on 26th” column. For how many rooms that means, see <a href="#need">Rooms to book</a>.</p>
     <div class="gt-rooms" id="rooms"></div>
     <h3 class="gt-h3gap">Length of stay</h3>
     <div class="gt-tablewrap"><table class="gt-table" id="patterns" style="min-width: 520px"></table></div>
@@ -433,7 +520,42 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
 </main>
 
 <main class="gt-wrap" id="view-plan" hidden>
-  <section class="gt-sec first" id="bus">
+  <section class="gt-sec first" id="follow" hidden><div class="fu-note" id="follow-in"></div></section>
+
+  <section class="gt-sec first" id="need">
+    <h2>Rooms to book</h2>
+    <p class="gt-lede">From the room tabs in the sheet where it has them (the 26th, the same-day guests, the 27th), else worked out from the dates. The plan: the family sleeping at Vadtal on both nights moves to the venue’s rooms at 8 AM on the 27th, and the Vadtal rooms they leave go to the guests who come for the day. A Vadtal room is yours for 24 hours from check-in and sleeps 3, or 4 with an extra bedding. A venue room sleeps 4, or 5 to 6 for one family.</p>
+    <div class="nd-cards" id="need-cards"></div>
+    <p class="nd-peak" id="need-peak"></p>
+    <div class="nd-out" id="need-out"></div>
+    <details class="gt-more" id="need-fams"><summary><span>Rooms for each family</span></summary><div class="gt-in">
+      <p class="gt-lede" id="need-fams-lede">Vadtal rooms at 3 a room, 4 with the extra bedding. Venue rooms at 4, or 5 to 6 for one family.</p>
+      <div class="gt-tablewrap"><table class="gt-table" id="need-table" style="min-width: 560px"></table></div>
+    </div></details>
+  </section>
+
+  <section class="gt-sec" id="acct" hidden>
+    <h2>Is everyone in a room?</h2>
+    <p class="gt-lede">Everyone in the RSVP sheet against the room tabs, night by night. Tap a family to see their card.</p>
+    <div class="gt-tiles ac-tiles" id="acct-tiles"></div>
+    <div class="ac-lists" id="acct-lists"></div>
+  </section>
+
+  <section class="gt-sec" id="allot" hidden>
+    <h2>Room allotment</h2>
+    <p class="gt-lede">Everyone by name, room by room, from the room tabs in the sheet. Each family has its own colour, so no one gets lost. Tap a name, or a family’s name for all of them, then <b>Move here</b> on a room; on a computer you can drag them too.</p>
+    <div class="pl-days al-days" id="allot-days" role="group" aria-label="Which day"></div>
+    <div class="al-sum" id="allot-sum"></div>
+    <div class="nd-out al-checks" id="allot-checks"></div>
+    <div class="bd-famsec" id="allot-fams"></div>
+    <div class="al-key" id="allot-key" role="group" aria-label="Show rooms"></div>
+    <p class="pl-msg bd-msg" id="allot-msg" aria-live="polite" hidden></p>
+    <div class="al-groups" id="allot-grid"></div>
+    <div class="bd-changes" id="allot-changes"></div>
+    <div class="bd-bar" id="allot-bar" role="region" aria-label="People picked to move" hidden></div>
+  </section>
+
+  <section class="gt-sec" id="bus">
     <h2>Bus at the station</h2>
     <p class="gt-lede">Train guests getting off or on at Nadiad station, trip by trip. Each trip has to fit on one bus.</p>
     <div class="bus-top">
@@ -446,23 +568,6 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       <div class="bus-runs" id="bus-runs"></div>
       <p class="gt-note" id="bus-note"></p>
     </div></details>
-  </section>
-
-  <section class="gt-sec" id="planner">
-    <h2>Room planner</h2>
-    <p class="gt-lede">Pick a family, then tap <b>Put here</b> on a room. On a computer you can drag them too.</p>
-    <div class="pl-bar">
-      <div class="pl-days" role="group" aria-label="Day" id="pl-days"></div>
-      <span class="pl-save" id="pl-save" aria-live="polite"></span>
-    </div>
-    <div class="pl-sum gt-tiles" id="pl-sum"></div>
-    <div class="pl-actions" id="pl-actions"></div>
-    <p class="pl-msg" id="pl-msg" aria-live="polite" hidden></p>
-    <div class="pl-layout">
-      <aside class="pl-pool" id="pl-pool" aria-label="Families to place"></aside>
-      <div class="pl-blocks" id="pl-blocks"></div>
-    </div>
-    <div class="pl-issues" id="pl-issues"></div>
   </section>
 </main>
 
@@ -599,7 +704,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
   const findCol = (cells, re) => cells.findIndex((c) => re.test(c));
 
   function parseWorkbook(sheets) {
-    const out = { guests: [], tickets: [], trains: [], tasks: [], emptyCols: [], sheetTotal: null, title: "" };
+    const out = { guests: [], tickets: [], trains: [], tasks: [], allots: [], dayUse: [], emptyCols: [], sheetTotal: null, title: "" };
     for (const sh of sheets) {
       const R = sh.rows || [];
       for (let i = 0; i < R.length; i++) {
@@ -607,6 +712,8 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
         const filled = cells.filter(Boolean);
         if (!filled.length) continue;
         if (!out.title && filled.length === 1 && /tracker|rsvp/i.test(filled[0])) { out.title = filled[0]; continue; }
+        if (findCol(cells, /^names?$/i) >= 0 && findCol(cells, /bedding/i) >= 0) { i = parseAllot(R, i, cells, out, sh.name); continue; }
+        if (findCol(cells, /people/i) >= 0 && findCol(cells, /bedding/i) >= 0) { i = parseDayUse(R, i, cells, out, sh.name); continue; }
         if (!out.guests.length && findCol(cells, /invitee|family name/i) >= 0 && findCol(cells, /guests/i) >= 0) { i = parseTracker(R, i, cells, out); continue; }
         if (findCol(cells, /^passenger name$/i) >= 0) { i = parseTickets(R, i, cells, out); continue; }
         if (findCol(cells, /^train name$/i) >= 0 && findCol(cells, /departure/i) >= 0) { i = parseTrains(R, i, cells, out); continue; }
@@ -650,6 +757,66 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       });
     }
     out.emptyCols = cells.map((c, k) => (c && k !== C.name && !used.has(k) ? c : null)).filter(Boolean);
+    return j;
+  }
+
+  // A room-allotment tab ("Room Allotment 26th"): names | family | Room | needs extra bedding | comments. A blank row
+  // ends a room; the Room column, filled on a room's first row, is how many rooms that group takes (normally 1), and a
+  // group with it blank has no room yet. A heading row ("Wedding Venue" above the table, "Vadtal Mandir Stay" inside
+  // it) says where the rooms below it are. The day comes from the tab's name.
+  const placeOf = (t) => (/venue|banquet|\bhall\b|hotel|resort/i.test(t) ? "venue" : "vadtal");
+  const YES = /^(1|yes|y|true|✓|✔)$/i;
+  function parseAllot(R, hr, cells, out, sheetName) {
+    const C = { name: findCol(cells, /^names?$/i), fam: findCol(cells, /^famil/i), room: findCol(cells, /^rooms?\b/i),
+      extra: findCol(cells, /bedding|extra/i), note: findCol(cells, /comment|note|remark/i) };
+    const dm = norm(sheetName).match(/\b(2[5-8])(?:st|nd|rd|th)?\b/);
+    let title = "";
+    for (let k = hr - 1; k >= Math.max(0, hr - 3) && !title; k--) { const f = (R[k] || []).map(norm).filter(Boolean); if (f.length === 1) title = f[0]; }
+    const rooms = [], pending = [];
+    let cur = null, blanks = 0, j = hr + 1, place = title ? placeOf(title) : "vadtal", section = title;
+    const close = () => { if (cur && cur.people.length) (cur.n ? rooms : pending).push(cur); cur = null; };
+    for (; j < R.length; j++) {
+      const row = R[j] || [], at = (k) => (k >= 0 ? norm(row[k]) : "");
+      const name = at(C.name), fam = at(C.fam), rm = at(C.room), ex = at(C.extra), note = at(C.note);
+      if (!name && !fam && !rm && !ex && !note) { close(); if (++blanks >= 6) break; continue; }
+      blanks = 0;
+      if (/^total/i.test(name)) break;
+      if (name && !fam && !rm && !ex && /venue|vadtal|mandir|banquet|\bhall\b|hotel|\bstay\b/i.test(name)) { close(); section = name; place = placeOf(name); continue; }
+      if (rm || !cur) {
+        close();
+        const k = /^\d+$/.test(rm) ? +rm : NaN;
+        cur = { n: k >= 1 && k <= 4 ? k : k === 0 || !rm ? 0 : 1, label: rm && !(k >= 0 && k <= 4) ? rm : "", extra: false, people: [], row: j + 1, place, section, note: "" };
+      }
+      if (YES.test(ex)) cur.extra = true;
+      if (note && !cur.note) cur.note = note;
+      if (name || fam) cur.people.push({ name: name || "(no name)", family: fam });
+    }
+    close();
+    if (rooms.length || pending.length) out.allots.push({ day: dm ? +dm[1] : 26, sheet: norm(sheetName), rooms, pending });
+    return j;
+  }
+
+  // A same-day tab ("Same Day leaving rooms"): family | no of people | rooms | bedding required | comments, one row a
+  // family, for the guests who come on the wedding day and leave that night. A blank Rooms cell means no room of their
+  // own: they use one the family leaves free when it moves to the venue.
+  function parseDayUse(R, hr, cells, out, sheetName) {
+    const C = { fam: findCol(cells, /famil|^names?$/i), n: findCol(cells, /people|guests/i), room: findCol(cells, /^rooms?\b/i),
+      extra: findCol(cells, /bedding|extra/i), note: findCol(cells, /comment|note|remark/i) };
+    if (C.fam < 0) C.fam = [0, 1, 2, 3, 4, 5].find((k) => !Object.values(C).includes(k));    // its heading is the place ("Vadtal Mandir")
+    const dm = norm(sheetName).match(/\b(2[5-8])(?:st|nd|rd|th)?\b/);
+    const rows = [];
+    let j = hr + 1, blanks = 0;
+    for (; j < R.length; j++) {
+      const row = R[j] || [], at = (k) => (k >= 0 ? norm(row[k]) : "");
+      const fam = at(C.fam);
+      if (!fam) { if (++blanks >= 6) break; continue; }
+      blanks = 0;
+      if (/^total/i.test(fam)) break;
+      const n = Number(at(C.n)), k = Number(at(C.room));
+      rows.push({ family: fam, n: at(C.n) && Number.isFinite(n) ? n : null, rooms: at(C.room) && Number.isFinite(k) ? k : 0,
+        extra: YES.test(at(C.extra)), note: at(C.note), row: j + 1 });
+    }
+    if (rows.length) out.dayUse.push({ day: dm ? +dm[1] : 27, sheet: norm(sheetName), place: placeOf(cells[C.fam] || ""), rows });
     return j;
   }
 
@@ -807,7 +974,10 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       h("dl", null,
         row("Arrives", when(g.inDay, g.inMin), trains("in")),
         row("Leaves", when(g.outDay, g.outMin), trains("out")),
-        row("Stay", g.stay === "Not filled" ? "Not filled in" : g.stay, g.room26 ? h("small", null, `Room ${g.room26} on the 26th`) : null),
+        // the room tabs win over the tracker's older "Stay on 26th" numbers, which count rooms differently
+        ((al) => row("Stay", g.stay === "Not filled" ? "Not filled in" : g.stay,
+          al ? al.map((t) => h("small", null, t))
+            : g.room26 ? h("small", null, `Room ${g.room26} on the 26th`) : null))(allotFor(g)),
         g.notes ? row("Notes", g.notes) : null));
     tip.hidden = true;
     if (typeof sheet.showModal === "function") { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute("open", "");
@@ -1169,6 +1339,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     $("#view-guests").hidden = plan;
     $("#filter-bar").hidden = plan;
     $("#view-plan").hidden = !plan;
+    document.body.classList.toggle("bd-selecting", plan && !!bsel);   // room for the move bar
     for (const [el, on] of [[$("#tab-guests"), !plan], [$("#tab-plan"), plan]]) {
       if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
     }
@@ -1289,371 +1460,1053 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     if (n != null && n !== seats) { seats = n; renderBus(); }
   });
 
-  /* ---------- room planner: blocks of rooms ---------- */
-  // Defaults; whatever the planner saves for a block replaces these.
+  /* ---------- rooms booked ---------- */
+  // What's booked at Vadtal and the venue.
   const BLOCKS = [
     { id: "vadtal-26", day: 26, place: "Swaminarayan Mandir, Vadtal", title: "Vadtal · night of 26 Jan", rooms: 10, beds: 4,
-      note: "Booked for the families arriving on the evening of the 26th." },
+      note: "Booked for the families arriving on the evening of the 26th; a room is yours for 24 hours from check-in. A room sleeps 3, or 4 with an extra bedding." },
     { id: "vadtal-27", day: 27, place: "Swaminarayan Mandir, Vadtal", title: "Vadtal · night of 27 Jan", rooms: 32, beds: 4,
-      note: "For guests staying after the wedding." },
+      note: "For guests staying after the wedding. A room sleeps 3, or 4 with an extra bedding." },
     { id: "venue-27", day: 27, place: "Wedding venue", title: "Venue rooms · 27 Jan only", rooms: 10, beds: 4, bedsByRoom: { 10: 2 },
-      held: { 9: "Photographers", 10: "Photographers" }, canHold: true,
-      note: "Check-in around 9 AM on the 27th (we're asking for earlier), check-out 8–9 AM on the 28th. Photographers get one or two of these rooms." },
+      held: { 10: "Photographers" }, canHold: true,
+      note: "Ready from 8 AM on the 27th, check-out 8–9 AM on the 28th. For the family moving over from Vadtal. A room sleeps 4, or 5 to 6 for one family; set “sleeps” on a room to match. Room 10 sleeps 2 and is held for the photographers." },
   ];
-  const DAYS = [{ day: 26, label: "Night of 26 Jan" }, { day: 27, label: "27 Jan · wedding" }];
-
-  function cfgOf(b) {
-    const st = cur(`blocks/${b.id}`);
-    const src = st && typeof st === "object" ? st : b;
-    const rooms = clampInt(src.rooms, 0, 99, b.rooms), beds = clampInt(src.beds, 1, 12, b.beds);
-    const bedsByRoom = {}, held = {};
-    const bb = src.bedsByRoom && typeof src.bedsByRoom === "object" ? src.bedsByRoom : {};
-    for (const k of Object.keys(bb)) { const r = clampInt(k, 1, 99, 0), n = clampInt(bb[k], 1, 12, 0); if (r && n && n !== beds) bedsByRoom[r] = n; }
-    const hd = b.canHold && src.held && typeof src.held === "object" ? src.held : {};
-    for (const k of Object.keys(hd)) { const r = clampInt(k, 1, 99, 0); if (r && hd[k]) held[r] = norm(hd[k]).slice(0, 40) || "Held"; }
-    return { ...b, rooms, beds, bedsByRoom, held };
-  }
+  const cfgOf = (b) => ({ ...b, bedsByRoom: { ...(b.bedsByRoom || {}) }, held: { ...(b.held || {}) } });
   const sleeps = (c, r) => c.bedsByRoom[r] || c.beds;
-  function saveCfg(c, patch) {
-    put(`blocks/${c.id}`, { rooms: c.rooms, beds: c.beds, bedsByRoom: { ...c.bedsByRoom }, held: { ...c.held }, ...patch });
+
+  /* ---------- rooms to book ---------- */
+  // Each family gets rooms of its own, at the normal number of people per room. One room may take more
+  // (Vadtal: a 4th on extra bedding; venue: a 5th or 6th) only where that saves the family a whole room.
+  const VADTAL = { std: 3, max: 4 }, VENUE = { std: 4, max: 6 };
+  const sizeOf = (g) => (g.guestsMissing ? 1 : Math.max(1, g.guests));
+  const roomsFor = (n, R) => Math.max(1, Math.ceil((n - (R.max - R.std)) / R.std));
+  const roomsAt = (n, per) => Math.max(1, Math.ceil(n / per));
+  const splitOf = (n, k) => Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0));
+  const roomsOf = (xs, R = VADTAL) => xs.reduce((n, g) => n + roomsFor(sizeOf(g), R), 0);
+  const blockCfg = (id) => cfgOf(BLOCKS.find((b) => b.id === id));
+  const nameList = (xs) => xs.slice().sort((a, b) => sizeOf(b) - sizeOf(a)).map((g) => `${g.family} (${g.guestsMissing ? "?" : g.guests})`).join(", ");
+
+  const ASKS_ROOM = /\broom\b/i;
+  // The plan (Hemang, 2 Dec): the family sleeping at Vadtal on both nights moves to the venue's rooms when they open on
+  // the morning of the 27th, and the Vadtal rooms they leave (theirs for 24 hours from check-in) go to the day guests.
+  const VENUE_OPEN = 8 * 60;
+  function roomNeeds() {
+    const G = D.guests, wants = (g) => g.stay !== "No";
+    const night26 = G.filter((g) => wants(g) && g.inDay != null && g.inDay <= 26 && (g.outDay == null || g.outDay > 26));
+    const night27 = G.filter((g) => wants(g) && g.inDay != null && g.inDay <= 27 && g.outDay != null && g.outDay > 27);
+    const day27 = G.filter((g) => wants(g) && g.inDay === 27 && (g.outDay === 27 || g.outDay == null));
+    return {
+      night26, night27, day27,
+      both: night26.filter((g) => g.outDay != null && g.outDay > 27),     // both nights: they move to the venue
+      late: night26.filter((g) => g.outDay === 27),                       // slept on the 26th, leave after the wedding
+      early: night27.filter((g) => g.inDay === 27),                       // come on the 27th and stay the night
+      open: G.filter((g) => wants(g) && g.inDay != null && g.inDay <= 27 && g.outDay == null),
+      noDates: G.filter((g) => wants(g) && g.inDay == null),
+      saidNo: G.filter((g) => g.stay === "No" && g.inDay != null && g.inDay <= 27 && (g.outDay == null || g.outDay >= 27) && !ASKS_ROOM.test(g.notes || "")),
+      asked: G.filter((g) => g.stay === "No" && g.inDay === 27 && ASKS_ROOM.test(g.notes || "")),   // "Give one hall room to them"
+    };
   }
 
-  /* ---------- room planner: placements ---------- */
-  // One document per family per room: assignments/<block>~<room>~<family key> = { day, block, room, family, count }.
-  function famKey(name) {
-    let x = 0x811c9dc5;
-    for (const ch of name) { x ^= ch.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0; }
-    const slug = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "f";
-    return `${slug}-${x.toString(36)}`;
+  // The venue's guest rooms (not the held ones), filled list by list, biggest families first, a family never split.
+  function venuePlan(...lists) {
+    const c = blockCfg("venue-27"), small = [];
+    let big = 0;
+    for (let r = 1; r <= c.rooms; r++) if (!c.held[r]) { const s = sleeps(c, r); if (s >= VENUE.std) big++; else small.push(s); }
+    small.sort((a, b) => a - b);
+    const rooms = big + small.length, at = [];
+    for (const xs of lists) for (const g of xs.slice().sort((a, b) => sizeOf(b) - sizeOf(a) || a.family.localeCompare(b.family))) {
+      const n = sizeOf(g), k = roomsFor(n, VENUE), si = small.findIndex((s) => s >= n);
+      if (si >= 0) { small.splice(si, 1); at.push({ g, k: 1 }); }
+      else if (k <= big) { big -= k; at.push({ g, k }); }
+    }
+    return { rooms, total: c.rooms, held: c.rooms - rooms, at, used: at.reduce((n, x) => n + x.k, 0) };
   }
-  let unreadable = 0;
-  function allA() {
+
+  /* ---------- room allotment (tabs in the sheet) ---------- */
+  // Family names in the tabs are matched to the RSVP sheet loosely: case, spaces and punctuation don't count, nor a
+  // trailing "s" or the word "family". A label naming two families ("Chandra & Suni") matches both.
+  // replaceChildren, skipping the parts left out (null or false)
+  const fill = (sel, ...kids) => $(sel).replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false));
+  const fkey = (s) => norm(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const lkey = (s) => fkey(norm(s).replace(/\bfamil(?:y|ies)\b/gi, "")).replace(/s$/, "");
+  const allotOf = (day) => (D && D.allots ? D.allots.find((a) => a.day === day) : null) || null;
+  const dayUseOf = (day) => (D && D.dayUse ? D.dayUse.find((a) => a.day === day) : null) || null;
+  function famOf(name) {
+    const k = fkey(name), l = lkey(name);
+    if (!k) return null;
+    return D.guests.find((g) => fkey(g.family) === k) || (l && D.guests.find((g) => lkey(g.family) === l)) || null;
+  }
+  function famsOf(label) {
+    const one = famOf(label);
+    if (one) return [one];
+    const parts = norm(label).split(/\s*(?:&|,|\+|\/|\band\b)\s*/i).map(fkey).filter((p) => p.length >= 3);
+    const pick = (p) => famOf(p) || ((xs) => (xs.length === 1 ? xs[0] : null))(D.guests.filter((g) => fkey(g.family).startsWith(p)));
+    const gs = parts.map(pick);
+    return gs.length > 1 && gs.every(Boolean) ? [...new Set(gs)] : [];
+  }
+  // a person's family: the family column, or the name itself when that's blank ("Laxmi das")
+  const personFam = (p) => famOf(p.family) || (!norm(p.family) ? famOf(p.name) : null);
+  const withFam = (r) => ({ ...r, people: r.people.map((p) => ({ ...p, g: personFam(p) })) });
+  const capName = (s) => s.replace(/(^|[\s(-])(\p{L})/gu, (m, a, c) => a + c.toUpperCase());
+  const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const nOf = (rs) => rs.reduce((n, r) => n + r.n, 0);
+  const headsOf = (rs) => rs.reduce((n, r) => n + r.people.length, 0);
+  const famsIn = (rs) => new Set(rs.flatMap((r) => r.people.filter((p) => p.g).map((p) => p.g.family)));
+  function ranges(ns, tight) {
     const out = [];
-    unreadable = 0;
-    for (const [path, v] of docsIn("assignments")) {
-      const day = v && clampInt(v.day, 1, 31, null), room = v && clampInt(v.room, 1, 99, null), count = v && clampInt(v.count, 1, 60, null);
-      const block = v && typeof v.block === "string" ? v.block.slice(0, 60) : "", family = v && typeof v.family === "string" ? v.family.slice(0, 160) : "";
-      if (day && room && count && block && family) out.push({ path, day, block, room, family, count }); else unreadable++;
+    for (let i = 0; i < ns.length; i++) {
+      let j = i;
+      while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++;
+      if (j >= i + 2) { out.push(`${ns[i]}–${ns[j]}`); i = j; } else out.push(`${ns[i]}`);
+    }
+    return tight || out.length < 2 ? out.join(", ") : `${out.slice(0, -1).join(", ")} and ${out[out.length - 1]}`;
+  }
+  const rn = (ns) => { const xs = [...ns].sort((a, b) => a - b); return `${xs.length === 1 ? "room" : "rooms"} ${ranges(xs)}`; };
+  // rooms named for a sentence: "rooms 6 and 9", or "venue rooms 3, 5 and 6 and Vadtal room 2" on the 27th
+  function roomsTxt(rs) {
+    const by = new Map();
+    for (const r of rs) { if (!by.has(r.where)) by.set(r.where, []); by.get(r.where).push(r.no); }
+    return [...by].map(([w, ns]) => (w ? `${w} ` : "") + rn(ns)).join(" and ");
+  }
+  // a room's people, family by family, repeats counted: "pappu ×2"
+  function namesOf(r) {
+    const groups = new Map();
+    for (const p of r.people) {
+      const k = fkey(p.family) || (p.g ? fkey(p.g.family) : "?");
+      if (!groups.has(k)) groups.set(k, { g: p.g, family: norm(p.family), names: new Map() });
+      const nm = groups.get(k).names, nk = fkey(p.name);
+      nm.set(nk, { name: nm.has(nk) ? nm.get(nk).name : norm(p.name), n: (nm.has(nk) ? nm.get(nk).n : 0) + 1 });
+    }
+    return [...groups.values()].map((x) => ({ ...x, text: [...x.names.values()].map((v) => (v.n > 1 ? `${v.name} ×${v.n}` : v.name)).join(", ") }));
+  }
+  const whoTxt = (rs) => rs.flatMap(namesOf).map((x) => x.text + (x.family && fkey(x.family) !== fkey(x.text) ? ` (${x.family})` : "")).join("; ");
+
+  // What happens to each of the 26th's rooms on the 27th, from the people in it. A room only comes free when everyone
+  // in it moves to the venue; anyone staying on keeps it.
+  const AL_ST = {
+    free: { label: `Free from ${fmtTime(VENUE_OPEN)} on the 27th`, key: `Free from ${fmtTime(VENUE_OPEN)}` },
+    wed: { label: "Kept till the wedding", key: "Kept till the wedding" },
+    night: { label: "Kept for the night of the 27th", key: "Night of the 27th too" },
+    unk: { label: "Check the dates in the RSVP sheet", key: "Check the dates" },
+  };
+  // S.same: the 26th's rooms the 27th's tab keeps for the same people (only when the sheet has a 27th tab).
+  // gs: the families of the people in the room, one per person (null for a name the RSVP sheet doesn't have).
+  function stFor(S, no, gs) {
+    if (!gs.length) return "free";
+    const any = (set) => gs.some((g) => g && set.has(g.family)), all = (set) => gs.every((g) => g && set.has(g.family));
+    return S.same ? (S.same.has(no) ? "night" : any(S.late) ? "wed" : all(S.movers) ? "free" : any(S.stayOn) ? "night" : "unk")
+      : any(S.stayOn) ? "night" : any(S.late) ? "wed" : all(S.movers) ? "free" : "unk";
+  }
+  const allotRooms = (A, S) => A.rooms.map((r, i) => { const x = withFam(r); return { ...x, no: i + 1, st: stFor(S, i + 1, x.people.map((p) => p.g)), where: "" }; });
+  // The 27th's tab: the venue's rooms (numbered in the tab's order, past the held ones), the Vadtal rooms for the
+  // night, and the groups with no room number. A Vadtal room is matched to the 26th's room with the same people in it:
+  // half of them or more, or anyone at all when its comment says so ("Stay in same room as they were staying on 26th",
+  // Hemang, 3 Dec: the families at Vadtal on both nights keep their room).
+  const SAME_ROOM = /same\s+room/i;
+  function plan27(A, rooms26) {
+    const c = blockCfg("venue-27"), open = [];
+    for (let r = 1; r <= c.rooms; r++) if (!c.held[r]) open.push(r);
+    let k = 0;
+    const num = () => (k < open.length ? open[k++] : c.rooms + (++k - open.length));
+    const ven = A.rooms.filter((r) => r.place === "venue").map((r) => { const nos = Array.from({ length: r.n }, num); return { ...withFam(r), nos, no: nos[0], where: "venue" }; });
+    const pk = (p) => fkey(p.name) + "|" + fkey(p.family);
+    const vad = A.rooms.filter((r) => r.place !== "venue").map((r, i) => {
+      const ks = r.people.map(pk);
+      let best = 0, hit = 0;
+      (rooms26 || []).forEach((q, qi) => { const qs = q.people.map(pk), m = ks.filter((s) => qs.includes(s)).length; if (m > hit) { hit = m; best = qi + 1; } });
+      const same = SAME_ROOM.test(r.note || "");
+      return { ...withFam(r), no: i + 1, where: "Vadtal", same, from26: hit && (same || hit * 2 >= ks.length) ? best : null };
+    });
+    return { c, ven, vad, pend: A.pending.map(withFam), spare: open.slice(Math.min(k, open.length)), over: Math.max(0, k - open.length),
+      held: Object.keys(c.held).map((r) => ({ no: +r, label: c.held[r] })).sort((a, b) => a.no - b.no) };
+  }
+
+  // Family by family: who is where on each tab. n26/n27 count people with a room, p26/p27 people on the tab without one.
+  const NOWHERE = { r26: [], n26: 0, p26: 0, nm26: [], ven: [], vad: [], n27: 0, p27: 0, nm27: [], day: [] };
+  function placements(AR, pend26, P27, DAY) {
+    const P = new Map();
+    const of = (g) => {
+      if (!P.has(g.family)) P.set(g.family, { r26: [], n26: 0, p26: 0, nm26: [], ven: [], vad: [], n27: 0, p27: 0, nm27: [], day: [] });
+      return P.get(g.family);
+    };
+    const add = (rooms, list, nk, nmk) => {
+      for (const r of rooms) for (const p of r.people) {
+        if (!p.g) continue;
+        const x = of(p.g);
+        if (list && !x[list].includes(r)) x[list].push(r);
+        x[nk]++; x[nmk].push(p.name);
+      }
+    };
+    if (AR) { add(AR, "r26", "n26", "nm26"); add(pend26, null, "p26", "nm26"); }
+    if (P27) { add(P27.ven, "ven", "n27", "nm27"); add(P27.vad, "vad", "n27", "nm27"); add(P27.pend, null, "p27", "nm27"); }
+    if (DAY) for (const r of DAY) for (const g of r.gs) if (!of(g).day.includes(r)) of(g).day.push(r);
+    return P;
+  }
+
+  // Everything the room views need, from the sheet: the tabs where it has them, else worked out from the dates.
+  function tabModel() {
+    const N = roomNeeds(), vp = venuePlan(N.both, N.early), setOf = (xs) => new Set(xs.map((g) => g.family));
+    const venueK = new Map(vp.at.map((x) => [x.g.family, x.k])), atVenue = (g) => venueK.has(g.family);
+    const A26 = allotOf(26), A27 = allotOf(27), DU = dayUseOf(27);
+    let movers = N.both.filter(atVenue), stayOn = N.both.filter((g) => !atVenue(g)), S;
+    const P27 = A27 ? plan27(A27, A26 ? A26.rooms : null) : null;
+    if (P27) {
+      const ven = famsIn(P27.ven), vad = famsIn([...P27.vad, ...P27.pend]);
+      movers = D.guests.filter((g) => ven.has(g.family) && !vad.has(g.family));
+      stayOn = D.guests.filter((g) => vad.has(g.family));
+      S = { movers: setOf(movers), stayOn: setOf(stayOn), late: setOf(N.late), same: new Set(P27.vad.map((r) => r.from26).filter(Boolean)) };
+    } else S = { movers: setOf(movers), stayOn: setOf(stayOn), late: setOf(N.late) };
+    const AR = A26 ? allotRooms(A26, S) : null, pend26 = A26 ? A26.pending.map(withFam) : [];
+    const DAY = DU ? DU.rows.map((r) => ({ ...r, gs: famsOf(r.family) })) : null;
+    return { N, vp, venueK, atVenue, movers, stayOn, S, A26, A27, DU, AR, pend26, P27, DAY, P: placements(AR, pend26, P27, DAY),
+      has: { d26: !!AR, d27: !!P27, day: !!DAY } };
+  }
+
+  // Everyone in the RSVP sheet against the tabs: who has no room, whose numbers differ, what the RSVP sheet is missing.
+  function accounted(M) {
+    const { N, P, has, DAY } = M, out = { miss: [], count: [], sheet: [] };
+    const in26 = new Set(N.night26.map((g) => g.family)), in27 = new Set(N.night27.map((g) => g.family));
+    const minus = (a, b) => { const left = b.map(fkey); return a.filter((s) => { const i = left.indexOf(fkey(s)); if (i < 0) return true; left.splice(i, 1); return false; }); };
+    const uniq = (xs) => [...new Map(xs.map((s) => [fkey(s), norm(s)])).values()];
+    // names as the tab has them, repeats counted: "Vimda, Mayu, Bangdu" or "Sureshmama ×2"
+    const names = (xs) => uniq(xs).map((s) => { const k = xs.filter((y) => fkey(y) === fkey(s)).length; return capName(s) + (k > 1 ? ` ×${k}` : ""); }).join(", ");
+    for (const g of D.guests) {
+      const x = P.get(g.family) || NOWHERE, want = g.guestsMissing ? null : g.guests;
+      const t26 = x.n26 + x.p26, t27 = x.n27 + x.p27;
+      const on = [has.d26 && t26 ? "26th" : null, has.d27 && t27 ? "27th" : null].filter(Boolean);
+      const tabs = on.length === 2 ? "both tabs" : on.length ? `the ${on[0]} tab` : "";
+      if (g.inDay == null) {
+        if (g.stay === "No" && !on.length) continue;
+        out.sheet.push({ g, text: `No dates in the RSVP sheet${tabs ? `. On ${tabs}${x.n26 || x.n27 ? "" : ", with no room yet"}` : ", and on no tab"}.` });
+        continue;
+      }
+      const e26 = in26.has(g.family), e27 = in27.has(g.family);
+      const gone = [has.d26 && e26 && !t26 ? "26th" : null, has.d27 && e27 && !t27 ? "27th" : null].filter(Boolean);
+      if (gone.length) out.miss.push({ g, text: `Here on the night${gone.length > 1 ? "s" : ""} of the ${gone.join(" and ")}, but in no room on ${gone.length > 1 ? "either tab" : `the ${gone[0]} tab`}.` });
+      if (has.d26 && e26 && x.p26 && !x.n26) out.miss.push({ g, text: "On the 26th tab, but with no room yet." });
+      if (has.d27 && e27 && x.p27 && !x.n27) out.miss.push({ g, text: "On the 27th tab, but with no room number." });
+      if (want != null) {
+        const c26 = has.d26 && t26 && t26 !== want, c27 = has.d27 && t27 && t27 !== want;
+        const twice = (xs) => uniq(xs.filter((s, i) => xs.findIndex((y) => fkey(y) === fkey(s)) !== i));
+        if (c26 && c27 && t26 === t27) out.count.push({ g, text: `${t26} on both tabs (${names(x.nm27)}), ${want} in the RSVP sheet.` });
+        else {
+          if (c26) { const tw = t26 > want ? twice(x.nm26) : [];
+            out.count.push({ g, text: `${t26} on the 26th tab, ${want} in the RSVP sheet.${tw.length && tw.length <= t26 - want ? ` ${tw.map(capName).join(", ")} ${tw.length === 1 ? "is" : "are"} listed twice.` : ""}` }); }
+          if (c27) {
+            const lost = t26 ? minus(x.nm26, x.nm27) : [], added = t26 ? minus(x.nm27, x.nm26) : [];
+            out.count.push({ g, text: `${t27} on the 27th tab, ${want} in the RSVP sheet.${lost.length ? ` On the 26th tab but not the 27th: ${names(lost)}.` : ""}${added.length ? ` Only on the 27th: ${names(added)}.` : ""}` });
+          }
+        }
+      }
+      if (has.d27 && t27 && !e27) out.sheet.push({ g, text: `On the 27th tab, but the RSVP sheet ${g.outDay == null ? "has no check-out date" : g.outDay <= 27 ? `has them leaving on ${fmtDay(g.outDay)}` : g.stay === "No" ? "says they need no stay" : "doesn't have them here that night"}.` });
+      if (has.d26 && t26 && !e26) out.sheet.push({ g, text: `On the 26th tab, but the RSVP sheet ${g.inDay > 26 ? `has them arriving on ${fmtDay(g.inDay)}` : g.stay === "No" ? "says they need no stay" : "doesn't have them here that night"}.` });
+      if (has.day && x.day.length) {
+        if (g.outDay == null) out.sheet.push({ g, text: `On the same-day tab, but there's no check-out date in the RSVP sheet (${fmtDay(27)}, and a time).` });
+        else if (g.outDay > 27) out.sheet.push({ g, text: `On the same-day tab, but the RSVP sheet has them leaving on ${fmtDay(g.outDay)}.` });
+        if (g.inDay !== 27) out.sheet.push({ g, text: `On the same-day tab, but the RSVP sheet has them arriving on ${fmtDay(g.inDay)}.` });
+      }
+      const eDay = g.inDay === 27 && (g.outDay === 27 || (g.outDay == null && !t27));
+      if (has.day && eDay && !x.day.length) out.miss.push({ g, text: "Comes for the day on the 27th, but isn't on the same-day tab." });
+      if ((x.n26 || x.n27 || x.day.length) && g.stay === "Not filled") out.sheet.push({ g, text: "Has a room on the tabs, but “Stay required” isn't filled in." });
+    }
+    if (has.day) for (const r of DAY) {
+      if (!r.gs.length) { out.miss.push({ label: r.family, text: "On the same-day tab, but not a family in the RSVP sheet." }); continue; }
+      const want = r.gs.some((g) => g.guestsMissing) ? null : r.gs.reduce((n, g) => n + g.guests, 0);
+      if (want != null && r.n != null && r.n !== want) out.count.push({ g: r.gs[0], label: r.family, text: `${r.n} on the same-day tab, ${want} in the RSVP sheet.` });
     }
     return out;
   }
-  const placedOn = (A, day, family) => A.reduce((n, a) => n + (a.day === day && a.family === family ? a.count : 0), 0);
-  const usedIn = (A, block, room) => A.reduce((n, a) => n + (a.block === block && a.room === room ? a.count : 0), 0);
-  const guest = (family) => D.guests.find((g) => g.family === family);
-  const leftOf = (A, day, g) => (g.guestsMissing ? null : Math.max(0, g.guests - placedOn(A, day, g.family)));
 
-  function addTo(c, r, family, n) {
-    const ex = allA().find((a) => a.block === c.id && a.room === r && a.family === family);
-    put(ex ? ex.path : `assignments/${c.id}~${r}~${famKey(family)}`, { day: c.day, block: c.id, room: r, family, count: (ex ? ex.count : 0) + n });
-    const g = guest(family);
-    if (sel === family && g && !g.guestsMissing && placedOn(allA(), c.day, family) >= g.guests) sel = null;
-  }
-  const setCount = (a, n) => put(a.path, n > 0 ? { day: a.day, block: a.block, room: a.room, family: a.family, count: n } : null);
-
-  // Who can be placed on each day. "night" groups are the ones that need a bed and that auto-fill places.
-  function poolGroups(day) {
-    const G = D.guests;
-    if (day === 26) return [
-      { key: "night", night: true, title: "Here on the night of 26 Jan", desc: "Checking in by the 26th and leaving later.",
-        fams: G.filter((g) => g.inDay != null && g.inDay <= 26 && (g.outDay == null || g.outDay > 26)) },
-      { key: "nodates", fold: true, title: "No dates yet", desc: "No check-in date in the tracker.", fams: G.filter((g) => g.inDay == null) },
-    ];
-    return [
-      { key: "night", night: true, title: "Staying the night of 27 Jan", desc: "Leaving on the 28th.",
-        fams: G.filter((g) => g.inDay != null && g.inDay <= 27 && g.outDay != null && g.outDay > 27) },
-      { key: "open", title: "No check-out date", desc: "Here by the 27th; the tracker doesn't say when they leave.",
-        fams: G.filter((g) => g.inDay != null && g.inDay <= 27 && g.outDay == null) },
-      { key: "late", title: "Leave late on the 27th", desc: "Here since the 26th and leaving after the wedding. A venue room for the day is optional.",
-        fams: G.filter((g) => g.inDay != null && g.inDay < 27 && g.outDay === 27) },
-      { key: "day", title: "Same-day visit", desc: "Arrive and leave on the 27th.", fams: G.filter((g) => g.inDay === 27 && g.outDay === 27) },
-      { key: "nodates", fold: true, title: "No dates yet", desc: "No check-in date in the tracker.", fams: G.filter((g) => g.inDay == null) },
-    ];
+  // Problems in a tab itself: names listed twice, families the RSVP sheet doesn't have, rooms too full, groups with no room.
+  function tabChecks(rooms, pend, noRoomTxt) {
+    const checks = [], seen = new Map(), unknown = new Map();
+    for (const r of rooms) for (const p of r.people) {
+      const k = fkey(p.name) + "|" + fkey(p.family);
+      if (!seen.has(k)) seen.set(k, { p, rooms: [] });
+      if (!seen.get(k).rooms.includes(r)) seen.get(k).rooms.push(r);
+    }
+    for (const r of [...rooms, ...pend]) for (const p of r.people) if (!p.g) {
+      const k = norm(p.family) || norm(p.name);
+      if (!unknown.has(k)) unknown.set(k, { n: 0, rooms: [] });
+      const u = unknown.get(k); u.n++; if (r.no && !u.rooms.includes(r)) u.rooms.push(r);
+    }
+    if (unknown.size) checks.push(`Not a family in the RSVP sheet: ${[...unknown].map(([k, u]) => `${k} (${u.n}${u.rooms.length ? `, ${roomsTxt(u.rooms)}` : ""})`).join(", ")}.`);
+    // a name repeated inside one room is the tab counting heads ("pappu" ×2); across rooms it's someone listed twice
+    const twice = [...seen.values()].filter((x) => x.rooms.length > 1);
+    if (twice.length) checks.push(`Listed in more than one room: ${twice.map((x) => `${norm(x.p.name)} (${norm(x.p.family)}) in ${roomsTxt(x.rooms)}`).join(", ")}.`);
+    const over = [], noBed = new Map();
+    for (const r of rooms) {
+      const R = r.where === "venue" ? VENUE : VADTAL, k = r.people.length;
+      if (k > r.n * R.max) over.push(`${cap1(roomsTxt([r]))} has ${k} people; ${r.n === 1 ? `a ${r.where === "venue" ? "venue" : "Vadtal"} room takes` : `${r.n} rooms take`} ${r.n * R.max} at most.`);
+      else if (!r.extra && k > r.n * R.std) { if (!noBed.has(k)) noBed.set(k, []); noBed.get(k).push(r); }
+    }
+    checks.push(...over);
+    for (const [k, rs] of noBed) checks.push(`${cap1(roomsTxt(rs))} ${rs.length === 1 ? "has" : "have"} ${k} people but no extra bedding marked.`);
+    if (pend.length && noRoomTxt) checks.push(`${noRoomTxt}: ${whoTxt(pend)}.`);
+    return checks;
   }
 
-  function autoFill(day) {
-    const A0 = allA(), C = BLOCKS.filter((b) => b.day === day).map(cfgOf), rooms = [];
-    C.forEach((c, bi) => { for (let r = 1; r <= c.rooms; r++) if (!c.held[r]) rooms.push({ c, r, bi, free: sleeps(c, r) - usedIn(A0, c.id, r) }); });
-    const night = poolGroups(day).filter((g) => g.night).flatMap((g) => g.fams);
-    const todo = night.filter((g) => !g.guestsMissing).map((g) => ({ g, left: leftOf(A0, day, g) })).filter((x) => x.left > 0)
-      .sort((a, b) => b.left - a.left || a.g.family.localeCompare(b.g.family));
-    let placedN = 0, famN = 0, short = 0;
-    for (const x of todo) {
-      let left = x.left;
-      while (left > 0) {
-        const open = rooms.filter((q) => q.free > 0);
-        if (!open.length) break;
-        const fit = open.filter((q) => q.free >= left).sort((a, b) => a.free - b.free || a.bi - b.bi || a.r - b.r)[0];
-        const pick = fit || open.sort((a, b) => b.free - a.free || a.bi - b.bi || a.r - b.r)[0];
-        const n = Math.min(left, pick.free);
-        addTo(pick.c, pick.r, x.g.family, n);
-        pick.free -= n; left -= n; placedN += n;
+  const alChecks = (checks) => fill("#allot-checks", ...(checks.length ? [h("h3", null, "Worth fixing in the tab"), h("ul", null, checks.map((t) => h("li", null, t)))] : []));
+  const bookedPill = (b, n) => stPill(b >= n ? { cls: "ok", ic: "✓", text: `Booked ${b} · ${b - n} spare` } : { cls: "bad", ic: "✕", text: `Booked ${b} · ${n - b} short` });
+  const andJoin = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
+  /* ---------- room board: everyone by name, room by room ---------- */
+  // Hemang, 3 Dec: the rooms as the tabs have them, a chip for each person and a colour for each family, so no one is
+  // missed, and anyone can be moved (tap them, then "Move here" on a room; or drag). A move is a document,
+  // moves/<view>~<person> = { view, person, room }, that wins over the tab until it's put back. People the RSVP sheet
+  // has here that night but the tab doesn't are "guest" chips in "Not in a room yet".
+  const BD_VIEWS = [["26", "Night of 26 Jan"], ["day", "27 Jan · day"], ["27", "Night of 27 Jan"]];
+  const NEW_ROOM = /^n-([a-z0-9]+)-(\d{1,2})$/;
+  const DAY_ROOM = { std: 4, max: 4 };    // a freed room in the day: up to 4 to a room, nobody sleeps
+  const famIdOf = (g, label) => (g ? g.family : "?" + (norm(label).toLowerCase() || "no family"));
+  // a family's colour: its row in the RSVP sheet stepped round the colour wheel by the golden angle, so neighbours differ
+  function hueOf(fam) {
+    let i = D.guests.findIndex((g) => g.family === fam);
+    if (i < 0) { i = 0; for (const ch of fam) i = (i * 31 + ch.codePointAt(0)) % 997; }
+    return Math.round((i * 137.508) % 360);
+  }
+
+  function newBoard(view) { return { view, groups: [], rooms: new Map(), people: new Map(), seed: new Map(), expect: new Set(), counters: new Map() }; }
+  function addGroup(B, key, title, sub, place, newRoom) { const gr = { key, title, sub, place, newRoom, rooms: [] }; B.groups.push(gr); return gr; }
+  function addRoom(B, gr, room) {
+    const r = { n: 1, R: VADTAL, extra: false, note: "", sub: "", held: "", ...room, group: gr.key, place: gr.place };
+    gr.rooms.push(r); B.rooms.set(r.id, r);
+    return r;
+  }
+  // A person from a tab. Their id is their name and family, numbered when the tab repeats a name ("pappu" twice is
+  // Pappu and Pappu +1), so a move still finds them after the tab changes around them.
+  function addPerson(B, p, roomId, note) {
+    const g = p.g, nm = norm(p.name);
+    if (!fkey(nm) || nm === "(no name)") return addGuest(B, g, norm(p.family), roomId, note);
+    const famk = (g ? lkey(g.family) : lkey(p.family)) || fkey(nm), base = `${fkey(nm)}_${famk}`.slice(0, 90), k = B.counters.get(base) || 0;
+    B.counters.set(base, k + 1);
+    const id = `${base}_${k}`;
+    B.people.set(id, { id, name: capName(nm) + (k ? ` +${k}` : ""), g, fam: famIdOf(g, p.family || nm), famLabel: g ? g.family : norm(p.family) || capName(nm), un: false, note: note || "" });
+    B.seed.set(id, roomId);
+    return id;
+  }
+  // someone the tab counts but doesn't name
+  function addGuest(B, g, label, roomId, note) {
+    const base = `u_${(g ? lkey(g.family) : lkey(label)) || "x"}`.slice(0, 90), k = B.counters.get(base) || 0;
+    B.counters.set(base, k + 1);
+    const id = `${base}_${k}`;
+    B.people.set(id, { id, name: `guest ${k + 1}`, g, fam: famIdOf(g, label), famLabel: g ? g.family : norm(label) || "No family given", un: true, note: note || "" });
+    B.seed.set(id, roomId);
+    return id;
+  }
+  // Everyone the RSVP sheet has here that night: a family the tab has fewer of gets "guest" chips for the rest.
+  function topUp(B, gs) {
+    const have = new Map();
+    for (const p of B.people.values()) if (p.g) have.set(p.g.family, (have.get(p.g.family) || 0) + 1);
+    for (const g of new Set(gs)) {
+      const n = have.get(g.family) || 0, more = g.guestsMissing ? (n ? 0 : 1) : g.guests - n;
+      for (let i = 0; i < more; i++) addGuest(B, g, g.family, null);
+      B.expect.add(g.family);
+    }
+  }
+
+  function board26(M) {
+    const B = newBoard("26");
+    const gr = addGroup(B, "v26", "Vadtal · night of 26 Jan", `${plural(M.b26 ?? blockCfg("vadtal-26").rooms, "room", "rooms")} booked`, "Vadtal", true);
+    for (const r of M.AR) {
+      const room = addRoom(B, gr, { id: `r26-${r.no}`, no: r.no, label: r.n > 1 ? `Rooms ${r.no} (${r.n})` : `Room ${r.no}`, n: r.n, extra: r.extra, note: r.note });
+      for (const p of r.people) addPerson(B, p, room.id);
+    }
+    for (const r of M.pend26) for (const p of r.people) addPerson(B, p, null, r.note);
+    topUp(B, M.N.night26);
+    return B;
+  }
+
+  function board27(M) {
+    const P = M.P27, B = newBoard("27");
+    const ven = addGroup(B, "ven", "Wedding venue", `${fmtTime(VENUE_OPEN)} on the 27th to the morning of the 28th`, "Venue", false);
+    for (const r of P.ven) {
+      const room = addRoom(B, ven, { id: `v27-${r.no}`, no: r.no, label: r.nos.length > 1 ? `Rooms ${r.nos.join(", ")}` : `Room ${r.no}`, n: r.nos.length, R: VENUE, extra: r.extra, note: r.note });
+      for (const p of r.people) addPerson(B, p, room.id);
+    }
+    for (const no of P.spare) addRoom(B, ven, { id: `v27-${no}`, no, label: `Room ${no}`, R: VENUE, sub: "free" });
+    for (const x of P.held) addRoom(B, ven, { id: `v27-${x.no}`, no: x.no, label: `Room ${x.no}`, R: VENUE, held: x.label === "Photographers" ? "For the photographers" : `Held: ${x.label}` });
+    ven.rooms.sort((a, b) => a.no - b.no);
+    const vad = addGroup(B, "v27", "Vadtal · night of 27 Jan", `${plural(M.b27 ?? blockCfg("vadtal-27").rooms, "room", "rooms")} booked`, "Vadtal", true);
+    let k = 0;
+    for (const r of P.vad) {
+      const label = r.from26 ? `Room ${r.from26}` : `New room ${++k}${r.n > 1 ? ` (${r.n})` : ""}`;
+      // a kept room is known by its number on the 26th, so a move into it holds when the tab's rows are reordered
+      const id = r.from26 && !B.rooms.has(`d27-r${r.from26}`) ? `d27-r${r.from26}` : `d27-${r.no}`;
+      const room = addRoom(B, vad, { id, from26: r.from26, label, n: r.n, extra: r.extra, sub: r.from26 ? "same room as the 26th" : "",
+        note: r.note && !(r.from26 && SAME_ROOM.test(r.note)) ? r.note : "" });
+      for (const p of r.people) addPerson(B, p, room.id);
+    }
+    for (const r of P.pend) for (const p of r.people) addPerson(B, p, null, r.note);
+    topUp(B, M.N.night27);
+    return B;
+  }
+
+  // The same-day tab names families, not people, so its chips are "guest 1, guest 2…". A row with a room number has
+  // rooms of its own; the rest share the rooms the 26th leaves free at 8 AM, 4 to a room, a family kept together
+  // where it fits (biggest first, an empty room first).
+  function boardDay(M, B26) {
+    const B = newBoard("day"), own = M.DAY.filter((r) => r.rooms > 0), share = M.DAY.filter((r) => !r.rooms);
+    const chipsOf = (r) => {
+      const ids = [];
+      if (!r.gs.length) for (let i = 0; i < (r.n || 1); i++) ids.push(addGuest(B, null, r.family, null, r.note));
+      else for (const g of r.gs) { const k = g.guestsMissing ? (r.gs.length === 1 && r.n ? r.n : 1) : g.guests; for (let i = 0; i < k; i++) ids.push(addGuest(B, g, g.family, null, r.note)); }
+      return ids;
+    };
+    if (own.length) {
+      const gr = addGroup(B, "own", "A room of their own", "from arrival, out of the 27th's booking", "Vadtal", false);
+      own.forEach((r, i) => {
+        const room = addRoom(B, gr, { id: `do-${i + 1}`, label: `Day room ${i + 1}`, n: r.rooms, extra: r.extra, note: r.note });
+        for (const id of chipsOf(r)) B.seed.set(id, room.id);
+      });
+    }
+    if (share.length) {
+      const gr = addGroup(B, "freed", `Rooms freed at ${fmtTime(VENUE_OPEN)}`, B26 ? "the 26th's rooms that come free" : "the rooms the family leaves for the venue", "Vadtal", false);
+      if (B26) for (const x of roomsIn(B26)) { if (!x.held && /free|empty/.test(roomSt(M, B26, x))) addRoom(B, gr, { id: `df-${x.id}`, label: x.label, n: x.n, R: DAY_ROOM }); }
+      else for (let i = 1; i <= (M.freed ?? roomsOf(M.movers)); i++) addRoom(B, gr, { id: `df-${i}`, label: `Freed room ${i}`, R: DAY_ROOM });
+      const used = new Map(), left = (x) => x.n * x.R.max - (used.get(x.id) || 0);
+      const seat = (id, x) => { B.seed.set(id, x.id); used.set(x.id, (used.get(x.id) || 0) + 1); };
+      for (const r of share.slice().sort((a, b) => (b.n || 0) - (a.n || 0))) {
+        const ids = chipsOf(r);
+        for (let i = 0; i < ids.length; i += 4) {
+          const chunk = ids.slice(i, i + 4);
+          const x = gr.rooms.find((q) => !used.get(q.id) && left(q) >= chunk.length) || gr.rooms.filter((q) => left(q) >= chunk.length).sort((a, b) => left(a) - left(b))[0];
+          if (x) chunk.forEach((id) => seat(id, x));
+          else for (const id of chunk) { const q = gr.rooms.filter((y) => left(y) > 0).sort((a, b) => left(a) - left(b))[0]; if (q) seat(id, q); }   // else: not in a room yet
+        }
       }
-      if (left < x.left) famN++;
-      short += left;
     }
-    const noCount = night.filter((g) => g.guestsMissing);
-    planMsg = !todo.length ? "Everyone staying the night already has a bed." :
-      `Placed ${plural(placedN, "guest", "guests")} from ${fams(famN)}, biggest families first, filling rooms as tightly as possible.` +
-      (short ? ` ${plural(short, "guest still needs", "guests still need")} a bed: add rooms or raise people per room.` : " Everyone staying the night now has a bed.") +
-      (noCount.length ? ` Not placed because the guest count is missing: ${noCount.map((g) => g.family).join(", ")}.` : "") +
-      " Move anyone you like afterwards.";
+    const P = M.P || new Map();
+    topUp(B, [...M.DAY.flatMap((r) => r.gs), ...D.guests.filter((g) => g.inDay === 27 && (g.outDay === 27 || (g.outDay == null && !((P.get(g.family) || NOWHERE).n27 + (P.get(g.family) || NOWHERE).p27))))]);
+    return B;
   }
 
-  function useSheetRooms() {
-    const c = cfgOf(BLOCKS[0]), A0 = allA(), skipped = [];
-    let placedN = 0;
-    for (const g of poolGroups(26)[0].fams) {
-      const nums = [...new Set((g.room26 || "").split(/[^0-9]+/).filter(Boolean).map(Number))];
-      const left = leftOf(A0, 26, g);
-      if (!nums.length || !left) continue;
-      if (nums.some((r) => r < 1 || r > c.rooms || c.held[r])) { skipped.push(`${g.family} (room ${g.room26})`); continue; }
-      let rest = left;
-      nums.forEach((r, i) => { const n = Math.ceil(rest / (nums.length - i)); if (n > 0) { addTo(c, r, g.family, n); rest -= n; placedN += n; } });
+  const roomsIn = (B) => B.groups.flatMap((gr) => gr.rooms);
+  // where everyone is: the tab's room, unless a move says otherwise
+  function placeOn(B) {
+    const at = new Map(B.seed);
+    for (const [, v] of docsIn("moves")) {
+      if (!v || v.view !== B.view || typeof v.person !== "string" || typeof v.room !== "string" || !B.people.has(v.person)) continue;
+      const room = v.room === "tray" ? null : v.room;
+      if (room && !B.rooms.has(room)) {
+        const m = room.match(NEW_ROOM), gr = m && B.groups.find((x) => x.key === m[1] && x.newRoom);
+        if (!gr) continue;
+        addRoom(B, gr, { id: room, label: `Extra room ${+m[2]}`, k: +m[2], isNew: true });
+      }
+      if (room && B.rooms.get(room).held) continue;
+      at.set(v.person, room);
     }
-    const A1 = allA();
-    let overN = 0;
-    for (let r = 1; r <= c.rooms; r++) if (usedIn(A1, c.id, r) > sleeps(c, r)) overN++;
-    planMsg = `Placed ${plural(placedN, "guest", "guests")} in the room numbers from the sheet's “Stay on 26th” column.` +
-      (skipped.length ? ` Left out, because the sheet's room isn't one of the ${c.rooms} booked: ${skipped.join(", ")}.` : "") +
-      (overN ? ` ${overN === 1 ? "1 room now holds more people than it sleeps" : `${overN} rooms now hold more people than they sleep`}: raise “People per room” if the rooms are bigger, or move people.` : "");
+    for (const gr of B.groups) gr.rooms.sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || (a.isNew && b.isNew ? a.k - b.k : 0));
+    B.at = at;
+    B.moved = new Set([...at].filter(([id, r]) => (r ?? null) !== (B.seed.get(id) ?? null)).map(([id]) => id));
+    B.inRoom = new Map([...B.rooms.keys()].map((k) => [k, []]));
+    B.tray = [];
+    for (const p of B.people.values()) { const r = at.get(p.id); (r ? B.inRoom.get(r) : B.tray).push(p); }
+    return B;
+  }
+  function boardsOf(M) {
+    const BS = {};
+    if (M.AR) BS["26"] = placeOn(board26(M));
+    if (M.DAY) BS.day = placeOn(boardDay(M, BS["26"]));
+    if (M.P27) BS["27"] = placeOn(board27(M));
+    return BS;
+  }
+  // on the 26th: what happens to a room on the 27th, from who is in it now
+  const roomSt = (M, B, room) => { const ps = B.inRoom.get(room.id) || []; return ps.length ? stFor(M.S, room.no ?? null, ps.map((p) => p.g)) : "empty"; };
+  const seatName = (B, id) => { const r = id ? B.rooms.get(id) : null; return r ? `${r.place} · ${r.label}` : "Not in a room"; };
+  // "Pappu and Pappu +1 (Papu and Bhilad), 4 guests (Gamai)"
+  function whoNames(ps) {
+    const by = new Map();
+    for (const p of ps) { if (!by.has(p.fam)) by.set(p.fam, []); by.get(p.fam).push(p); }
+    return andJoin([...by.values()].map((xs) => {
+      const named = xs.filter((p) => !p.un).map((p) => p.name), un = xs.length - named.length;
+      const list = named.length > 4 ? [...named.slice(0, 3), `${named.length - 3} more`] : named;
+      if (un) list.push(plural(un, "guest", "guests"));
+      return andJoin(list) + (named.length === 1 && !un && fkey(named[0]) === fkey(xs[0].famLabel) ? "" : ` (${xs[0].famLabel})`);
+    }));
   }
 
-  function clearDay(day) {
-    const xs = allA().filter((a) => a.day === day);
-    for (const a of xs) setCount(a, 0);
-    confirmClear = null; sel = null;
-    planMsg = `Cleared ${plural(xs.length, "placement", "placements")} for ${DAYS.find((d) => d.day === day).label}.`;
+  /* ---------- room board: moving people ---------- */
+  let bsel = null;          // { view, ids } — the people picked to move
+  let hl = null;            // { view, fam } — the family lit up from the list of families
+  let bdMsg = null;         // { view, text, warn, undo: [[id, room]] }
+  let confirmReset = null;  // the day whose "Put it all back" is asking to be sure
+  let drag = null, dragPending = false, focusNext = null;
+  function setSeat(B, id, room) {
+    put(`moves/${B.view}~${id}`, (room ?? null) === (B.seed.get(id) ?? null) ? null : { view: B.view, person: id, room: room ?? "tray" });
   }
-
-  /* ---------- room planner: drawing ---------- */
-  let pday = 26, sel = null, confirmClear = null, drag = null, dragPending = false, planMsg = "", focusNext = null;
-  const foldOpen = {};
+  function moveTo(B, ids, room) {
+    if (!canEdit() || !ids.length) return;
+    const ps = ids.map((id) => B.people.get(id)).filter(Boolean), undo = ids.map((id) => [id, B.at.get(id) ?? null]);
+    const r = room ? B.rooms.get(room) : null, m = room ? room.match(NEW_ROOM) : null;
+    const where = r ? seatName(B, room) : m ? `a new room (${(B.groups.find((x) => x.key === m[1]) || { place: "" }).place} · Extra room ${+m[2]})` : "Not in a room";
+    let warn = "";
+    if (r) {
+      const k = B.inRoom.get(room).filter((p) => !ids.includes(p.id)).length + ids.length;
+      if (k > r.n * r.R.max) warn = ` ${r.label} now has ${k} people; it takes ${r.n * r.R.max} at most.`;
+      else if (!r.extra && k > r.n * r.R.std) warn = ` ${r.label} now has ${k} people, so it needs an extra bedding.`;
+    }
+    bdMsg = { view: B.view, text: `Moved ${whoNames(ps)} to ${where}.`, warn, undo };
+    bsel = null;
+    for (const id of ids) setSeat(B, id, room);
+  }
+  function toggleSel(B, ids) {
+    if (!canEdit()) return;
+    const cur = bsel && bsel.view === B.view ? bsel.ids : new Set(), all = ids.every((id) => cur.has(id));
+    for (const id of ids) { if (all) cur.delete(id); else cur.add(id); }
+    bsel = cur.size ? { view: B.view, ids: cur } : null;
+    renderAllot(ALM);
+  }
   function endDrag() {
     drag = null;
-    document.querySelectorAll("#planner .drop").forEach((el) => el.classList.remove("drop"));
+    document.querySelectorAll("#allot .drop").forEach((el) => el.classList.remove("drop"));
     if (dragPending) { dragPending = false; renderPlan(); }
   }
-  const startDrag = (d, label) => (e) => {
-    drag = d;
-    try { e.dataTransfer.setData("text/plain", label); e.dataTransfer.effectAllowed = "move"; } catch (err) { /* older browsers */ }
-  };
-  function dropOnRoom(c, r) {
-    const d = drag;
-    drag = null;
-    if (!d || !canEdit()) return endDrag();
-    const A = allA(), free = sleeps(c, r) - usedIn(A, c.id, r);
-    if (d.type === "fam") {
-      const g = guest(d.family);
-      const left = g ? (g.guestsMissing ? 1 : leftOf(A, c.day, g)) : 0, n = Math.min(left, free);
-      if (n > 0) { addTo(c, r, d.family, n); planMsg = ""; }
-      else planMsg = left ? `Room ${r} is full.` : `${d.family} are all placed already.`;
-    } else if (!(d.a.block === c.id && d.a.room === r)) {
-      const n = Math.min(d.a.count, free);
-      if (n > 0) {
-        setCount(d.a, d.a.count - n);
-        addTo(c, r, d.a.family, n);
-        planMsg = n < d.a.count ? `Moved ${n} of ${d.a.count} from ${d.a.family}: room ${r} only had space for ${n}.` : "";
-      } else planMsg = `Room ${r} is full.`;
-    }
-    changed();
-    endDrag();
+  function startDrag(e, B, id) {
+    const ids = bsel && bsel.view === B.view && bsel.ids.has(id) ? [...bsel.ids] : [id];
+    drag = { view: B.view, ids };
+    try { e.dataTransfer.setData("text/plain", ids.length > 1 ? `${ids.length} people` : B.people.get(id).name); e.dataTransfer.effectAllowed = "move"; } catch (err) { /* older browsers */ }
   }
-  const poolEl = $("#pl-pool");
-  poolEl.addEventListener("dragover", (e) => { if (drag && drag.type === "pill") { e.preventDefault(); poolEl.classList.add("drop"); } });
-  poolEl.addEventListener("dragleave", (e) => { if (!poolEl.contains(e.relatedTarget)) poolEl.classList.remove("drop"); });
-  poolEl.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const d = drag;
-    drag = null;
-    if (d && d.type === "pill" && canEdit()) { setCount(d.a, 0); planMsg = ""; }
-    endDrag();
+  // a room (or "Not in a room yet", room null) that takes a drop
+  const dropAt = (B, room) => ({
+    ondragover: (e) => { if (!drag || drag.view !== B.view) return; e.preventDefault(); e.currentTarget.classList.add("drop"); },
+    ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove("drop"); },
+    ondrop: (e) => {
+      e.preventDefault();
+      const d = drag;
+      drag = null;
+      if (d && d.view === B.view) { const ids = d.ids.filter((id) => (B.at.get(id) ?? null) !== room); if (ids.length) moveTo(B, ids, room); }
+      endDrag();
+    },
   });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bsel && !sheet.open && view === "plan") { bsel = null; if (ALM) renderAllot(ALM); } });
 
-  const numIn = (label, k, val, lo, hi, edit, commit) => h("label", { class: "pl-num" }, label,
-    h("input", { type: "number", min: lo, max: hi, step: 1, value: val, inputmode: "numeric", "data-k": k, disabled: edit ? null : true,
-      onchange: (e) => { const n = clampInt(e.target.value, lo, hi, val); e.target.value = n; if (n !== val) commit(n); } }));
-  const tileEl = (n, label, sub, warn) => h("div", { class: "gt-tile" + (warn ? " warn" : "") }, h("b", null, n), h("span", { class: "l" }, label), h("span", { class: "s" }, sub));
+  /* ---------- room board: drawing ---------- */
+  let ALM = null, alShow = null, alDay = null;   // the last model; the board's day ("26", "day", "27"); on the 26th, which rooms show
+  AL_ST.empty = { label: "Empty", key: "Empty" };
+  const stCls = (st) => (st === "empty" ? "free" : st);
+  function renderAllot(M) {
+    const views = BD_VIEWS.filter(([k]) => (k === "26" ? M.AR : k === "day" ? M.DAY : M.P27));
+    $("#allot").hidden = !views.length;
+    if (!views.length) { showBar(null); return; }
+    if (!views.some((v) => v[0] === alDay)) alDay = views[0][0];
+    const root = $("#allot"), ae = document.activeElement;
+    const fk = focusNext || (ae && root.contains(ae) ? ae.getAttribute("data-k") : null);
+    focusNext = null;
+    const BS = boardsOf(M), B = BS[alDay], edit = canEdit();
+    if (bsel && (bsel.view !== alDay || !edit)) bsel = null;
+    if (bsel) { for (const id of [...bsel.ids]) if (!B.people.has(id)) bsel.ids.delete(id); if (!bsel.ids.size) bsel = null; }
+    if (hl && hl.view !== alDay) hl = null;
+    if (bdMsg && bdMsg.view !== alDay) bdMsg = null;
+    const days = $("#allot-days");
+    days.hidden = views.length < 2;
+    days.replaceChildren(...views.map(([k, label]) => h("button", { type: "button", "aria-pressed": String(alDay === k), "data-k": `day:${k}`,
+      onclick: () => { if (alDay !== k) { alDay = k; bsel = null; hl = null; bdMsg = null; confirmReset = null; alShow = null; renderAllot(M); } } }, label)));
+    if (alDay === "26") sum26(M, B); else if (alDay === "day") sumDay(M, B); else sum27(M, B);
+    renderLegend(M, B, edit);
+    renderKey(M, B);
+    renderBoardMsg(B, edit);
+    renderGrid(M, B, edit);
+    renderChanges(BS, edit);
+    showBar(B);
+    if (fk) { const el = root.querySelector(`[data-k="${CSS.escape(fk)}"]`); if (el && !el.disabled) el.focus({ preventScroll: true }); }
+  }
+  // jump to one day of the board, from a link elsewhere on the page
+  const toAllot = (day, show) => (e) => { e.preventDefault(); alDay = day; alShow = show || null; if (ALM) renderAllot(ALM); $("#allot").scrollIntoView({ behavior: "smooth", block: "start" }); };
 
-  function roomEl(c, r, here, A, edit) {
-    const held = c.held[r], cap = sleeps(c, r), k = `${c.id}:${r}`;
-    const used = here.reduce((n, a) => n + a.count, 0), free = cap - used;
-    const selG = sel ? guest(sel) : null;
-    let putBtn = null;
-    if (edit && selG && !held && free > 0) {
-      const n = Math.min(selG.guestsMissing ? 1 : leftOf(A, c.day, selG), free);
-      if (n > 0) putBtn = h("button", { type: "button", class: "pl-put", "data-k": `put:${k}`, onclick: () => { addTo(c, r, selG.family, n); planMsg = ""; changed(); } }, `Put ${n} here`);
-    }
-    const opts = Array.from({ length: Math.max(8, cap) }, (_, i) => h("option", { value: i + 1, selected: i + 1 === cap ? true : null }, `sleeps ${i + 1}`));
-    const bedSel = h("select", { "aria-label": `Room ${r} sleeps`, "data-k": `beds:${k}`, disabled: edit ? null : true,
-      onchange: (e) => { const n = clampInt(e.target.value, 1, 12, cap); const bb = { ...c.bedsByRoom }; if (n === c.beds) delete bb[r]; else bb[r] = n; saveCfg(c, { bedsByRoom: bb }); } }, opts);
-    const pills = here.slice().sort((a, b) => a.family.localeCompare(b.family)).map((a) => {
-      const g = guest(a.family), left = g && !g.guestsMissing ? leftOf(A, a.day, g) : null;
-      return h("div", { class: "pl-pill", draggable: edit ? "true" : null, ondragstart: startDrag({ type: "pill", a }, a.family), ondragend: endDrag },
-        h("span", { class: "nm", title: a.family }, a.family),
-        edit ? h("button", { type: "button", "data-k": `dec:${a.path}`, "aria-label": a.count === 1 ? `Take ${a.family} out of room ${r}` : `One fewer from ${a.family} in room ${r}`,
-          onclick: () => { setCount(a, a.count - 1); planMsg = ""; } }, a.count === 1 ? "×" : "−") : null,
-        h("span", { class: "ct" }, a.count),
-        edit ? h("button", { type: "button", "data-k": `inc:${a.path}`, "aria-label": `One more from ${a.family} in room ${r}`,
-          disabled: free <= 0 || held || left === 0 ? true : null, onclick: () => { setCount(a, a.count + 1); planMsg = ""; } }, "+") : null);
-    });
-    const hold = c.canHold && edit ? h("button", { type: "button", class: "pl-hold", "data-k": `hold:${k}`,
-      onclick: () => { const hd = { ...c.held }; if (held) delete hd[r]; else hd[r] = "Photographers"; saveCfg(c, { held: hd }); } },
-      held ? "Give to guests" : "Hold for photographers") : null;
-    const freeTxt = held ? (here.length ? `held · ${used} guests in it` : "held") : free < 0 ? `${-free} over` : free === 0 ? "full" : `${free} free`;
-    return h("div", { class: "pl-room" + (held ? " held" : "") + (free < 0 || (held && here.length) ? " over" : ""), "data-room": k,
-      ondragover: (e) => { if (!edit || held || !drag) return; e.preventDefault(); e.currentTarget.classList.add("drop"); },
-      ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove("drop"); },
-      ondrop: (e) => { e.preventDefault(); dropOnRoom(c, r); } },
-      h("div", { class: "pl-room-head" }, h("b", null, `Room ${r}`), bedSel),
-      h("div", { class: "pl-beds" }, Array.from({ length: Math.min(cap, 12) }, (_, i) => h("i", { class: i < used ? "on" : null, "aria-hidden": "true" })),
-        h("span", { class: "pl-free" + (free < 0 || (held && here.length) ? " bad" : "") }, freeTxt)),
-      held ? h("p", { class: "pl-heldnote" }, held === "Photographers" ? "For the photographers" : `Held: ${held}`) : null,
-      pills.length ? h("div", { class: "pl-pills" }, pills) : null,
-      putBtn, hold);
+  const headsIn = (B, rooms) => rooms.reduce((n, r) => n + B.inRoom.get(r.id).length, 0);
+  const usedRooms = (B, key) => (B.groups.find((g) => g.key === key) || { rooms: [] }).rooms.filter((r) => !r.held && B.inRoom.get(r.id).length);
+  const movesTxt = (B) => (B.moved.size ? `, with ${plural(B.moved.size, "move", "moves")} of yours` : "");
+  const trayTxt = (B) => (B.tray.length ? `, and ${plural(B.tray.length, "person", "people")} not in a room yet` : ". Everyone is in a room");
+  function sum26(M, B) {
+    const rs = usedRooms(B, "v26"), rooms = nOf(rs);
+    fill("#allot-sum",
+      h("p", null, `${plural(headsIn(B, rs), "person", "people")} in ${plural(rooms, "room", "rooms")}${trayTxt(B)}. From the “${M.A26.sheet}” tab${movesTxt(B)}, rooms numbered in its order. On the 27th a room comes free once everyone in it has moved to the venue.`),
+      bookedPill(M.b26 ?? blockCfg("vadtal-26").rooms, rooms));
+    alChecks(tabChecks(M.AR, M.pend26, null));
+  }
+  function sum27(M, B) {
+    const P = M.P27, ven = usedRooms(B, "ven"), vad = usedRooms(B, "v27"), vr = nOf(ven), dr = nOf(vad), guestRooms = P.c.rooms - P.held.length;
+    fill("#allot-sum",
+      h("p", null, `${headsIn(B, ven)} at the venue in ${plural(vr, "room", "rooms")}, ${headsIn(B, vad)} at Vadtal in ${plural(dr, "room", "rooms")}${trayTxt(B)}. From the “${M.A27.sheet}” tab${movesTxt(B)}. A Vadtal room marked “same room as the 26th” keeps its number from the 26th.`),
+      stPill(vr > guestRooms ? { cls: "bad", ic: "✕", text: `Venue: ${vr - guestRooms} more than its ${guestRooms} guest rooms` }
+        : { cls: "ok", ic: "✓", text: `Venue: ${vr} of ${guestRooms} guest rooms${guestRooms > vr ? ` · ${guestRooms - vr} free` : ""}` }),
+      stPill(dr > (M.b27 ?? 0) ? { cls: "bad", ic: "✕", text: `Vadtal: ${dr} of ${M.b27} booked` } : { cls: "ok", ic: "✓", text: `Vadtal: ${dr} of ${M.b27} booked` }));
+    const checks = tabChecks([...P.ven, ...P.vad], P.pend, null);
+    if (P.over) checks.unshift(`The tab has ${plural(nOf(P.ven), "venue room", "venue rooms")}; the venue has ${guestRooms} for guests (${P.held.map((x) => `room ${x.no} is for the ${x.label.toLowerCase()}`).join(", ")}).`);
+    for (const r of P.vad.filter((x) => x.same && !x.from26)) checks.push(`A Vadtal room on the 27th says “same room” (${whoTxt([r])}), but nobody in it is in a room on the 26th's tab.`);
+    alChecks(checks);
+  }
+  function sumDay(M, B) {
+    const own = M.DAY.filter((r) => r.rooms > 0), share = M.DAY.filter((r) => !r.rooms);
+    const fr = B.groups.find((g) => g.key === "freed"), nFree = fr ? nOf(fr.rooms) : 0, usedF = fr ? nOf(usedRooms(B, "freed")) : 0;
+    fill("#allot-sum",
+      h("p", null, `${plural(B.people.size, "guest", "guests")} come for the day and leave after the wedding, from the same-day tab${movesTxt(B)}. `,
+        own.length ? `${andJoin(own.map((r) => r.family))} ${own.length === 1 ? "gets" : "get"} ${plural(own.reduce((n, r) => n + r.rooms, 0), "room", "rooms")} of their own. ` : "",
+        share.length ? `The others share the rooms that come free at ${fmtTime(VENUE_OPEN)}, 4 to a room` : "",
+        share.length && M.AR ? [" (", h("a", { href: "#allot", onclick: toAllot("26", "free") }, "the 26th's rooms marked free"), ")"] : null,
+        share.length ? ". " : "", B.tray.length ? `${plural(B.tray.length, "guest", "guests")} not in a room yet.` : "Everyone is in a room."),
+      share.length ? stPill(B.tray.length ? { cls: "bad", ic: "✕", text: `${plural(nFree, "room", "rooms")} free at ${fmtTime(VENUE_OPEN)} · ${B.tray.length} without a room` }
+        : { cls: "ok", ic: "✓", text: `${plural(nFree, "room", "rooms")} free at ${fmtTime(VENUE_OPEN)} · ${usedF} used` }) : null);
+    const checks = [];
+    const early = share.filter((r) => r.gs.some((g) => g.inMin != null && g.inMin < VENUE_OPEN));
+    if (early.length) checks.push(`${early.map((r) => r.family).join(", ")} ${early.length === 1 ? "arrives" : "arrive"} before ${fmtTime(VENUE_OPEN)}, when the rooms come free, and ${early.length === 1 ? "has" : "have"} no room of their own.`);
+    const lost = M.DAY.filter((r) => !r.gs.length);
+    if (lost.length) checks.push(`Not a family in the RSVP sheet: ${lost.map((r) => r.family).join(", ")}.`);
+    alChecks(checks);
   }
 
+  // Every family on the board: how many are in a room, problems first. Tap one to light up its rooms.
+  function renderLegend(M, B, edit) {
+    const FU = M.FU || new Map(), by = new Map();
+    for (const p of B.people.values()) {
+      if (!by.has(p.fam)) by.set(p.fam, { fam: p.fam, g: p.g, label: p.famLabel, n: 0, tray: 0, ids: [], rooms: [] });
+      const x = by.get(p.fam), r = B.at.get(p.id);
+      x.n++; x.ids.push(p.id);
+      if (!r) x.tray++; else if (!x.rooms.includes(r)) x.rooms.push(r);
+    }
+    const xs = [...by.values()].map((x) => {
+      const g = x.g;
+      let st = "ok", why = "";
+      if (x.tray) { st = "bad"; why = x.tray === x.n ? "not in a room yet" : `${x.tray} not in a room yet`; }
+      else if (!g) { st = "warn"; why = "not a family in the RSVP sheet"; }
+      else if (!B.expect.has(g.family)) { st = "warn"; why = "the RSVP sheet's dates don't have them here"; }
+      else if (g.guestsMissing) { st = "warn"; why = "no guest count in the RSVP sheet"; }
+      else if (x.n > g.guests) { st = "warn"; why = `${x.n} here, ${g.guests} in the RSVP sheet`; }
+      return { ...x, st, why, fu: !!(g && FU.has(g.family)) };
+    });
+    const rank = { bad: 0, warn: 1, ok: 2 };
+    xs.sort((a, b) => rank[a.st] - rank[b.st] || b.fu - a.fu || a.label.localeCompare(b.label));
+    if (hl && !by.has(hl.fam)) hl = null;
+    const item = (x) => h("button", { type: "button", class: "bd-lg " + x.st, "data-k": `lg:${x.fam}`, "aria-pressed": String(!!hl && hl.fam === x.fam), style: `--fh:${hueOf(x.fam)}`,
+      onclick: () => { hl = hl && hl.fam === x.fam ? null : { view: B.view, fam: x.fam }; renderAllot(ALM); } },
+      h("span", { class: "sw", "aria-hidden": "true" }), h("span", { class: "nm" }, x.label),
+      h("span", { class: "ct" }, x.tray ? `${x.n - x.tray} of ${x.n}` : x.n),
+      x.fu ? h("span", { class: "fu-tag" }, "follow up") : null,
+      x.why ? h("small", null, x.why) : null);
+    const bad = xs.filter((x) => x.st !== "ok"), ok = xs.filter((x) => x.st === "ok"), placed = B.people.size - B.tray.length;
+    const x = hl ? by.get(hl.fam) : null;
+    fill("#allot-fams",
+      h("h3", null, "Families", h("small", null, ` · ${fams(xs.length)}, ${placed} of ${plural(B.people.size, "person", "people")} in a room`)),
+      bad.length ? h("div", { class: "bd-legend" }, bad.map(item)) : null,
+      ok.length ? ((det) => { det.addEventListener("toggle", () => { foldLg = det.open; }); return det; })(h("details", { class: "bd-ok", open: foldLg || !bad.length ? true : null },
+        h("summary", null, `${bad.length ? "The rest are all in a room" : "All in a room"} · ${fams(ok.length)}`), h("div", { class: "bd-legend" }, ok.map(item)))) : null,
+      x ? h("div", { class: "bd-hl", style: `--fh:${hueOf(x.fam)}` }, h("span", { class: "sw", "aria-hidden": "true" }),
+        h("span", null, h("b", null, x.label), `: ${x.rooms.length ? andJoin(x.rooms.map((r) => B.rooms.get(r).label)) : "no room"}${x.tray ? `${x.rooms.length ? ", and" : ";"} ${x.tray} not in a room yet` : ""}.`),
+        edit ? h("button", { type: "button", class: "pl-btn", "data-k": "hl:pick", onclick: () => { bsel = { view: B.view, ids: new Set(x.ids) }; renderAllot(ALM); } }, `Pick all ${x.n}`) : null,
+        x.g ? h("button", { type: "button", class: "pl-btn", "aria-haspopup": "dialog", onclick: () => openFamily(x.g) }, "See their card") : null,
+        h("button", { type: "button", class: "pl-btn", "data-k": "hl:off", onclick: () => { hl = null; renderAllot(ALM); } }, "Show everyone")) : null);
+  }
+  let foldLg = false;
+
+  // on the 26th, which rooms show: all, or those that come free, stay for the night…
+  function renderKey(M, B) {
+    if (B.view !== "26") { alShow = null; $("#allot-key").replaceChildren(); return; }
+    const rs = roomsIn(B), by = (st) => rs.filter((r) => roomSt(M, B, r) === st);
+    if (alShow && !by(alShow).length) alShow = null;
+    const keyBtn = (st, label, n) => h("button", { type: "button", "aria-pressed": String(alShow === st), "data-k": `key:${st}`,
+      onclick: () => { alShow = alShow === st ? null : st; renderAllot(ALM); } },
+      st ? h("span", { class: "al-dot " + stCls(st) }) : null, label, h("b", null, n));
+    $("#allot-key").replaceChildren(keyBtn(null, "All rooms", nOf(rs)),
+      ...Object.keys(AL_ST).filter((st) => by(st).length).map((st) => keyBtn(st, AL_ST[st].key, nOf(by(st)))));
+  }
+
+  function renderBoardMsg(B, edit) {
+    const el = $("#allot-msg"), m = bdMsg && bdMsg.view === B.view ? bdMsg : null;
+    el.hidden = !m;
+    if (!m) { el.replaceChildren(); return; }
+    el.className = "pl-msg bd-msg" + (m.warn ? " warn" : "");
+    fill("#allot-msg", h("span", null, m.text, m.warn ? h("b", null, m.warn) : null),
+      m.undo && edit ? h("button", { type: "button", class: "pl-btn", "data-k": "undo",
+        onclick: () => { const u = m.undo; bdMsg = { view: B.view, text: "Put back where they were." }; for (const [id, room] of u) setSeat(B, id, room); } }, "Undo") : null);
+  }
+
+  function famGroups(B, ps, edit, sel, hf, FU, tray) {
+    const by = new Map();
+    for (const p of ps) { if (!by.has(p.fam)) by.set(p.fam, []); by.get(p.fam).push(p); }
+    return [...by.values()].map((xs) => {
+      const p0 = xs[0], fu = !!(p0.g && FU.has(p0.g.family)), all = edit && xs.every((p) => sel.has(p.id));
+      const notes = tray ? [...new Set(xs.map((p) => p.note).filter(Boolean))] : [];
+      return h("div", { class: "bd-fam" + (p0.g ? "" : " nofam") + (hf && hf !== p0.fam ? " dim" : ""), style: `--fh:${hueOf(p0.fam)}` },
+        h("button", { type: "button", class: "bd-fh", "data-k": `f:${B.at.get(p0.id) || "tray"}:${p0.fam}`, "aria-pressed": edit ? String(all) : null,
+          "aria-haspopup": edit || !p0.g ? null : "dialog", disabled: !edit && !p0.g ? true : null,
+          title: edit ? `Pick ${xs.length === 1 ? "them" : `all ${xs.length}`} to move` : null,
+          onclick: () => (edit ? toggleSel(B, xs.map((p) => p.id)) : openFamily(p0.g)) },
+          h("span", { class: "nm" }, p0.famLabel), fu ? h("span", { class: "fu-mark", title: "To follow up: not confirmed yet" }, "!") : null,
+          !p0.g ? h("small", null, "not in the RSVP sheet") : null),
+        h("div", { class: "bd-chips" }, xs.map((p) => {
+          const moved = B.moved.has(p.id);
+          return h("button", { type: "button", class: "bd-chip" + (p.un ? " un" : "") + (moved ? " moved" : ""), "data-k": `p:${p.id}`,
+            "aria-pressed": edit ? String(sel.has(p.id)) : null, disabled: edit ? null : true, draggable: edit ? "true" : null,
+            title: moved ? `Moved: the tab has them in ${seatName(B, B.seed.get(p.id))}` : null,
+            ondragstart: (e) => startDrag(e, B, p.id), ondragend: endDrag, onclick: () => toggleSel(B, [p.id]) }, p.name);
+        })),
+        notes.map((t) => h("p", { class: "al-note" }, `“${t}”`)));
+    });
+  }
+
+  function renderGrid(M, B, edit) {
+    const sel = bsel ? bsel.ids : new Set(), hf = hl ? hl.fam : null, FU = M.FU || new Map();
+    const moving = sel.size > 0;
+    const target = (room) => moving && [...sel].some((id) => (B.at.get(id) ?? null) !== room);
+    const toBtn = (room, text) => h("button", { type: "button", class: "bd-to", "data-k": `to:${room || "tray"}`, onclick: () => moveTo(B, [...sel], room) }, text);
+    const tile = (room) => {
+      const ps = B.inRoom.get(room.id), k = ps.length, cap = room.n * room.R.max, std = room.n * room.R.std;
+      const over = k > cap, needBed = !over && !room.extra && k > std, st = B.view === "26" ? roomSt(M, B, room) : null;
+      const lit = !hf || ps.some((p) => p.fam === hf);
+      return h("article", { class: `al-room bd-room${st ? " " + stCls(st) : ""}${room.held ? " held" : ""}${over ? " over" : ""}${lit ? "" : " dim"}`,
+        "aria-label": seatName(B, room.id), ...(edit && !room.held ? dropAt(B, room.id) : {}) },
+        h("div", { class: "al-head" }, h("b", null, room.label, room.sub ? h("small", null, room.sub) : null),
+          room.held ? null : h("span", { class: over ? "bad" : needBed ? "warn" : null }, `${k} of ${room.extra || over || needBed ? cap : std}${room.extra ? " · extra bed" : ""}`)),
+        room.held ? h("p", { class: "al-none" }, room.held)
+          : k ? h("div", { class: "bd-fams" }, famGroups(B, ps, edit, sel, hf, FU, false)) : h("p", { class: "al-none" }, room.sub === "free" ? "Free" : "Empty"),
+        over ? h("p", { class: "bd-warn bad" }, `Too full: ${room.n > 1 ? `${room.n} rooms take` : "a room takes"} ${cap} at most.`)
+          : needBed ? h("p", { class: "bd-warn" }, "Needs an extra bedding.") : null,
+        room.note ? h("p", { class: "al-note" }, `“${room.note}”`) : null,
+        st ? h("div", { class: "al-st " + stCls(st) }, h("span", { class: "al-dot " + stCls(st) }), AL_ST[st].label) : null,
+        edit && !room.held && target(room.id) ? toBtn(room.id, `Move ${sel.size} here`) : null);
+    };
+    const newTile = (gr) => {
+      const k = Math.max(0, ...gr.rooms.filter((r) => r.isNew).map((r) => r.k)) + 1, id = `n-${gr.key}-${k}`;
+      return h("article", { class: "al-room bd-room bd-new", "aria-label": `Another room, ${gr.title}`, ...dropAt(B, id) },
+        h("div", { class: "al-head" }, h("b", null, "Another room")),
+        h("p", { class: "al-none" }, moving ? "A new room for the people you picked." : "Drag people here, or pick them and tap Move here, to give them a room of their own."),
+        moving && k <= 99 ? toBtn(id, `Move ${sel.size} here`) : null);
+    };
+    const groups = B.groups.map((gr) => {
+      let rooms = gr.rooms;
+      if (B.view === "26" && alShow) rooms = rooms.filter((r) => roomSt(M, B, r) === alShow);
+      const tiles = rooms.map(tile);
+      if (gr.newRoom && edit && !alShow) tiles.push(newTile(gr));
+      if (!tiles.length) return null;
+      return h("div", { class: "al-group" }, h("h3", { class: "al-gh" }, gr.title, h("small", null, [gr.sub, plural(headsIn(B, rooms), "person", "people")].filter(Boolean).join(" · "))),
+        h("div", { class: "al-grid" }, tiles));
+    });
+    const ps = B.tray;
+    const tray = ps.length || moving ? h("article", { class: "al-room bd-room bd-tray" + (ps.length ? " bad" : ""), "aria-label": "Not in a room yet", ...(edit ? dropAt(B, null) : {}) },
+      h("div", { class: "al-head" }, h("b", null, "Not in a room yet"), h("span", { class: ps.length ? "bad" : null }, ps.length ? plural(ps.length, "person", "people") : "")),
+      ps.length ? h("p", { class: "al-none" }, "On the tab with no room, or here that night by the RSVP sheet but not on the tab (the “guest” chips).") : h("p", { class: "al-none" }, "Everyone is in a room."),
+      ps.length ? h("div", { class: "bd-fams" }, famGroups(B, ps, edit, sel, hf, FU, true)) : null,
+      edit && target(null) ? toBtn(null, `Take ${sel.size} out of their room`) : null)
+      : h("p", { class: "bd-all" }, stPill({ cls: "ok", ic: "✓", text: "Everyone is in a room" }));
+    fill("#allot-grid", tray, groups);
+  }
+
+  // Your moves, day by day, each one undoable; and the list to copy into the sheet.
+  function renderChanges(BS, edit) {
+    const views = BD_VIEWS.filter(([k]) => BS[k] && BS[k].moved.size), total = views.reduce((n, [k]) => n + BS[k].moved.size, 0);
+    const stale = [...docsIn("moves")].filter(([, v]) => { const B = v && BS[v.view]; return !B || !B.moved.has(v.person) || (B.at.get(v.person) ?? "tray") !== v.room; });
+    const local = store.mode === "local";
+    const status = h("p", { class: "pl-save" + (store.err || store.note ? " err" : "") }, local && !store.err
+      ? "Moves are saved in this browser only, so nobody else sees them. Copy the list and update the sheet's tab to share them." : saveText());
+    if (!total && !stale.length) { fill("#allot-changes", edit || store.mode !== "local" ? status : null); return; }
+    const lines = [];
+    const blocks = views.map(([k, label]) => {
+      const B = BS[k], ids = [...B.moved];
+      lines.push(label);
+      const rows = ids.map((id) => {
+        const p = B.people.get(id), from = seatName(B, B.seed.get(id)), to = seatName(B, B.at.get(id));
+        lines.push(`- ${p.name} (${p.famLabel}): ${from} → ${to}`);
+        return h("li", null, h("span", null, h("b", null, p.name), ` (${p.famLabel}) · ${from} → ${to}`),
+          edit ? h("button", { type: "button", class: "pl-btn sm", "data-k": `back:${k}:${id}`, onclick: () => { focusNext = null; setSeat(B, id, B.seed.get(id) ?? null); } }, "Put back") : null);
+      });
+      lines.push("");
+      const reset = !edit ? null : confirmReset === k
+        ? h("div", { class: "bd-reset" }, h("span", null, `Put all ${ids.length} back as the tab has them?`),
+          h("button", { type: "button", class: "pl-btn danger", "data-k": `reset-yes:${k}`, onclick: () => { confirmReset = null; bdMsg = null; for (const id of ids) setSeat(B, id, B.seed.get(id) ?? null); } }, "Yes, put them back"),
+          h("button", { type: "button", class: "pl-btn", "data-k": `reset-no:${k}`, onclick: () => { confirmReset = null; focusNext = `reset:${k}`; renderAllot(ALM); } }, "Cancel"))
+        : h("button", { type: "button", class: "pl-btn", "data-k": `reset:${k}`, onclick: () => { confirmReset = k; focusNext = `reset-no:${k}`; renderAllot(ALM); } }, `Put all ${ids.length} back as the tab has them`);
+      return h("div", { class: "bd-chg" }, h("h4", null, label, h("span", null, plural(ids.length, "move", "moves"))), h("ul", null, rows), reset);
+    });
+    const text = `Room moves, not in the sheet yet\n\n${lines.join("\n").trim()}\n`;
+    const copy = total ? h("button", { type: "button", class: "pl-btn primary", "data-k": "copy", onclick: (e) => copyText(text, e.currentTarget) }, "Copy the list") : null;
+    fill("#allot-changes",
+      h("h3", null, "Your moves", h("small", null, ` · ${total}`)),
+      status, blocks,
+      stale.length ? h("p", { class: "pl-save" }, `${plural(stale.length, "saved move no longer applies", "saved moves no longer apply")}: the tab changed since. `,
+        edit ? h("button", { type: "button", class: "gt-reset", "data-k": "stale", onclick: () => { for (const [p] of stale) put(p, null); } }, "Clear them") : null) : null,
+      copy ? h("div", { class: "bd-copyrow" }, copy) : null);
+  }
+  function copyText(text, btn) {
+    const fallback = () => {
+      btn.textContent = "Select the text below and copy it";
+      const ta = h("textarea", { class: "bd-copy", readonly: true, rows: 8, "aria-label": "The list of moves" }, text);
+      btn.after(ta); ta.focus(); ta.select();
+    };
+    try { navigator.clipboard.writeText(text).then(() => { btn.textContent = "Copied"; }, fallback); } catch (e) { fallback(); }
+  }
+
+  // the bar at the foot of the screen while people are picked
+  function showBar(B) {
+    const bar = $("#allot-bar"), on = !!(B && bsel && bsel.view === B.view && bsel.ids.size);
+    bar.hidden = !on;
+    document.body.classList.toggle("bd-selecting", on && view === "plan");
+    if (!on) { bar.replaceChildren(); return; }
+    const ps = [...bsel.ids].map((id) => B.people.get(id)), inRoom = ps.some((p) => B.at.get(p.id));
+    bar.replaceChildren(
+      h("p", null, h("b", null, `Moving ${ps.length}`), ` · ${whoNames(ps)}`, h("small", null, "Tap Move here on a room, or drag them.")),
+      h("div", { class: "bd-bar-btns" },
+        inRoom ? h("button", { type: "button", class: "pl-btn", "data-k": "bar:tray", onclick: () => moveTo(B, [...bsel.ids], null) }, "Not in a room") : null,
+        h("button", { type: "button", class: "pl-btn", "data-k": "bar:cancel", onclick: () => { bsel = null; renderAllot(ALM); } }, "Cancel")));
+  }
+
+  // The rooms a family has on each day, for the family card.
+  function allotFor(g) {
+    if (!D) return null;
+    const M = ALM && ALM.D === D ? ALM : tabModel(), BS = boardsOf(M), lines = [];
+    for (const [k, label] of BD_VIEWS) {
+      const B = BS[k];
+      if (!B) continue;
+      const by = new Map();
+      for (const p of B.people.values()) if (p.g === g) { const r = B.at.get(p.id) ?? null; if (!by.has(r)) by.set(r, []); by.get(r).push(p); }
+      if (!by.size) continue;
+      const parts = [...by].sort(([a], [b]) => (a === null) - (b === null)).map(([r, ps]) => {
+        const named = ps.filter((p) => !p.un).map((p) => p.name), un = ps.length - named.length;
+        const room = r ? B.rooms.get(r) : null, where = room ? `${room.place} ${room.label.charAt(0).toLowerCase()}${room.label.slice(1)}` : "not in a room yet";
+        return `${where} (${andJoin([...named, un ? plural(un, "guest", "guests") : null].filter(Boolean))})`;
+      });
+      lines.push(`${label}: ${parts.join("; ")}`);
+    }
+    return lines.length ? lines : null;
+  }
+
+  // Families to chase (Hemang, 3 Dec: "i will follow up w them tomorrow"): not confirmed in the RSVP sheet — no dates,
+  // no answer to "Stay required", or no guest count. A family that said no stay and is on no tab is left out.
+  function followUps(M) {
+    const out = new Map();
+    for (const g of D.guests) {
+      if (g.stay === "No" && !M.P.has(g.family)) continue;
+      const why = [];
+      if (g.inDay == null && g.outDay == null) why.push("no arrival or leaving date");
+      else if (g.inDay == null) why.push("no arrival date");
+      else if (g.outDay == null) why.push("no leaving date");
+      if (g.stay === "Not filled") why.push("“Stay required” not filled in");
+      if (g.guestsMissing) why.push("guest count missing");
+      if (!why.length) continue;
+      if (g.mode === "Not known") why.push("travel not known");
+      else if (g.mode === "Car (not confirmed)") why.push("car not confirmed");
+      out.set(g.family, why);
+    }
+    return out;
+  }
+  function renderFollow(M) {
+    const FU = M.FU, on = FU.size > 0;
+    $("#follow").hidden = !on;
+    $("#need").classList.toggle("first", !on);
+    if (!on) return;
+    const gs = D.guests.filter((g) => FU.has(g.family)).sort((a, b) => sizeOf(b) - sizeOf(a) || a.family.localeCompare(b.family));
+    const n = gs.reduce((k, g) => k + (g.guestsMissing ? 0 : g.guests), 0), miss = gs.filter((g) => g.guestsMissing).length;
+    fill("#follow-in",
+      h("h2", null, "To follow up", h("small", null, ` · ${fams(gs.length)}, ${plural(n, "guest", "guests")}${miss ? ` and ${miss} with no count` : ""}`)),
+      h("p", null, "Not confirmed yet, so their rooms below are a guess until they answer. They have a red ! on the room board."),
+      h("ul", null, gs.map((g) => h("li", null, h("button", { type: "button", class: "gt-link", "aria-haspopup": "dialog", onclick: () => openFamily(g) }, g.family),
+        h("span", { class: "ac-n" }, ` (${g.guestsMissing ? "?" : g.guests})`), ` · ${cap1(FU.get(g.family).join(", "))}`))));
+  }
+
+  // Is everyone in a room? The RSVP sheet against the tabs, night by night.
+  function renderAcct(M) {
+    const { has, P, N } = M;
+    $("#acct").hidden = !(has.d26 || has.d27 || has.day);
+    if ($("#acct").hidden) return;
+    const R = accounted(M), xo = (g) => P.get(g.family) || NOWHERE;
+    const got = (xs, f) => xs.reduce((n, g) => n + Math.min(g.guestsMissing ? 0 : g.guests, f(xo(g))), 0);
+    const dayF = D.guests.filter((g) => g.inDay === 27 && (g.outDay === 27 || (g.outDay == null && !(xo(g).n27 + xo(g).p27))));
+    const tile = (label, n, of, sub, link) => h("a", { class: "gt-tile ac-tile" + (n < of ? " bad" : " ok"), href: "#allot", onclick: link },
+      h("b", null, n, h("small", null, ` of ${of}`)), h("span", { class: "l" }, label),
+      h("span", { class: "s" }, n < of ? `${of - n} not in a room` : sub));
+    const nd = D.guests.filter((g) => g.inDay == null && g.stay !== "No");
+    fill("#acct-tiles", 
+      has.d26 ? tile("Night of 26 Jan", got(N.night26, (x) => x.n26), sum(N.night26), "everyone in a room", toAllot("26")) : null,
+      has.day ? tile("27 Jan · day", got(dayF, (x) => (x.day.length ? Infinity : 0)), sum(dayF), "everyone on the tab", toAllot("day")) : null,
+      has.d27 ? tile("Night of 27 Jan", got(N.night27, (x) => x.n27), sum(N.night27), "everyone in a room", toAllot("27")) : null,
+      nd.length ? h("div", { class: "gt-tile warn" }, h("b", null, sum(nd)), h("span", { class: "l" }, "No dates yet"), h("span", { class: "s" }, `guests · ${fams(nd.length)}, in no count`)) : null);
+    const item = (it) => h("li", null, it.g ? h("button", { type: "button", class: "gt-link", "aria-haspopup": "dialog", onclick: () => openFamily(it.g) }, it.label || it.g.family) : h("b", null, it.label),
+      it.g && !it.label ? h("span", { class: "ac-n" }, ` (${it.g.guestsMissing ? "?" : it.g.guests})`) : null, ` · ${it.text}`);
+    const list = (title, xs) => (xs.length ? h("div", { class: "nd-out" }, h("h3", null, title), h("ul", null, xs.map(item))) : null);
+    const none = !R.miss.length && !R.count.length && !R.sheet.length;
+    fill("#acct-lists", 
+      none ? h("p", { class: "ac-ok" }, "Everyone is in a room for every night they're here, and every count matches the RSVP sheet.") : null,
+      list("Not in a room", R.miss), list("Counts that don't match the RSVP sheet", R.count), list("To fill in or fix in the RSVP sheet", R.sheet));
+  }
+
+  function renderNeed() {
+    if (!D) return;
+    const M = tabModel(), { N, vp, venueK, atVenue, movers, stayOn, AR, pend26, P27, DAY, P, has } = M;
+    const tabs = has.d26 || has.d27 || has.day;
+    const b26 = blockCfg("vadtal-26").rooms, b27 = blockCfg("vadtal-27").rooms;
+    const vad27 = N.night27.filter((g) => !atVenue(g));                                // worked out: sleep at Vadtal on the 27th
+    const dayUsers = [...N.day27, ...N.early.filter((g) => !atVenue(g))];            // worked out: need a Vadtal room in the day
+    const ins = N.night26.filter((g) => g.inDay === 26 && g.inMin != null).map((g) => g.inMin);
+    const until = ins.length ? Math.min(...ins) : null;                               // 24 hours from check-in
+    // The 26th from its tab when the sheet has one (families share rooms there), else worked out per family.
+    const freeRooms = AR ? AR.filter((r) => r.st === "free") : [];
+    const r26calc = roomsOf(N.night26), r26 = AR ? nOf(AR) : r26calc;
+    const freed = until != null && until <= VENUE_OPEN ? 0 : AR ? nOf(freeRooms) : roomsOf(movers);
+    // the 27th's day from the same-day tab: rows with a room get their own, the rest share the rooms freed at 8 AM
+    const own = DAY ? DAY.filter((r) => r.rooms > 0) : [], share = DAY ? DAY.filter((r) => !r.rooms) : [];
+    const dayOwn = own.reduce((n, r) => n + r.rooms, 0), shareNeed = share.reduce((n, r) => n + roomsAt(r.n || 1, VADTAL.max), 0);
+    const ownIns = own.flatMap((r) => r.gs.map((g) => g.inMin)).filter((m) => m != null), ownIn = ownIns.length ? Math.min(...ownIns) : null;
+    const dayHeads = DAY ? DAY.reduce((n, r) => n + (r.n || 0), 0) : 0;
+    const rDay = DAY ? dayOwn : roomsOf(dayUsers) + N.asked.length;
+    const spareDay = DAY ? freed - shareNeed : freed - rDay;
+    // the night of the 27th from its tab, else worked out
+    const placed = (g) => { const x = P.get(g.family); return !!x && (x.n27 + x.p27 > 0 || x.day.length > 0); };
+    const r27 = P27 ? nOf(P27.vad) : roomsOf(vad27);
+    const openNot = P27 ? N.open.filter((g) => !placed(g)) : N.open;
+    const rOpen = (P27 ? P27.pend.length : 0) + roomsOf(openNot);
+    const vUsed = P27 ? nOf(P27.ven) : vp.used, vc = blockCfg("venue-27"), vHeld = Object.keys(vc.held).length, vFree = vc.rooms - vHeld - vUsed;
+    Object.assign(M, { b26, b27, freeRooms, freed, shareNeed });
+
+    const roomy = (xs) => xs.reduce((n, g) => n + roomsAt(sizeOf(g), VADTAL.std), 0);
+    const extra26 = AR ? nOf(AR.filter((r) => r.extra)) : N.night26.reduce((n, g) => n + splitOf(sizeOf(g), roomsFor(sizeOf(g), VADTAL)).filter((s) => s > VADTAL.std).length, 0);
+    const card = (id, k, n, unit, who, ...rest) => h("div", { class: "nd-card", id }, h("span", { class: "k" }, k),
+      h("div", { class: "nd-num" }, n, h("small", null, unit)), h("p", { class: "who" }, who), ...rest);
+    const alt = (t) => (t ? h("p", { class: "alt" }, t) : null);
+    const peopleOf = (xs) => `${sum(xs)} ${sum(xs) === 1 ? "guest" : "guests"} · ${fams(xs.length)}`;
+    const headsTxt = (n, f) => `${plural(n, "guest", "guests")} · ${fams(f)}`;
+    const rm = (n) => (n === 1 ? "room" : "rooms");
+    const untilTxt = until == null ? "24 hours after check-in" : `about ${fmtTime(until)}`;
+    const see = (day, show, t) => h("a", { href: "#allot", onclick: toAllot(day, show) }, t);
+
+    const ok26 = b26 >= r26;
+    const preOpen = [...N.day27, ...N.early].filter((g) => g.inMin != null && g.inMin < VENUE_OPEN);
+    const firstIn = preOpen.length ? Math.min(...preOpen.map((g) => g.inMin)) : null;
+    const need27 = r27 + rOpen + dayOwn, okVad27 = b27 >= need27;
+    const dayFams = DAY ? [...new Set(DAY.flatMap((r) => r.gs))] : [];
+    fill("#need-cards",
+      card("need-26", "Night of 26 Jan · Vadtal", r26, rm(r26), AR ? `${plural(headsOf(AR), "guest", "guests")} · from the 26th's tab` : peopleOf(N.night26),
+        bookedPill(b26, r26),
+        AR ? h("p", { class: "alt" }, `${extra26 ? `${plural(extra26, "room uses", "rooms use")} the extra bedding. ` : ""}${pend26.length ? `${plural(headsOf(pend26), "person", "people")} on the tab ${headsOf(pend26) === 1 ? "has" : "have"} no room yet. ` : ""}`,
+            see("26", null, "See who is in each room"), r26calc !== r26 ? `. Family by family, the dates alone would need ${r26calc}.` : ".")
+          : alt([extra26 ? `${plural(extra26, "room uses", "rooms use")} the extra bedding.` : "", roomy(N.night26) > r26 ? `${roomy(N.night26)} rooms if no room takes a 4th person.` : ""].filter(Boolean).join(" ")),
+        !ok26 && !AR && b26 * VADTAL.max < sum(N.night26) ? alt(`Even 4 in every room with families sharing, ${b26} rooms hold only ${b26 * VADTAL.max}.`) : null,
+        until != null ? alt(`Checked in at about ${fmtTime(until)}, a room is yours until about ${fmtTime(until)} on the 27th, when everyone leaves for the ${fmtTime(WEDDING.min)} wedding.`) : null),
+      DAY ? card("need-day", "27 Jan · daytime · Vadtal", dayOwn, dayOwn === 1 ? "new room" : "new rooms", `${headsTxt(dayHeads, dayFams.length)} come for the day, from the same-day tab`,
+          share.length ? stPill(spareDay >= 0 ? { cls: "ok", ic: "✓", text: `${plural(freed, "room", "rooms")} free at ${fmtTime(VENUE_OPEN)} · ${spareDay} spare` }
+            : { cls: "bad", ic: "✕", text: `${freed} free at ${fmtTime(VENUE_OPEN)} · ${-spareDay} short` }) : null,
+          dayFams.length ? h("div", { class: "gt-fams" }, dayFams.slice().sort((a, b) => sizeOf(b) - sizeOf(a)).map((g) => famChip(g))) : null,
+          own.length ? alt(`${own.map((r) => r.family).join(" and ")} ${own.length === 1 ? "gets" : "get"} ${plural(dayOwn, "room", "rooms")} of their own${ownIn != null ? ` from ${fmtTime(ownIn)}` : ""}, out of the 27th's booking.`) : null,
+          share.length ? h("p", { class: "alt" }, `${share.map((r) => `${r.family} (${r.n ?? "?"})`).join(", ")} use the ${plural(freed, "room", "rooms")} the family leaves at ${fmtTime(VENUE_OPEN)}`,
+            freeRooms.length ? [" (", see("26", "free", rn(freeRooms.map((r) => r.no))), " of the 26th)"] : null, `, still yours until ${untilTxt}: at up to 4 a room they need ${shareNeed}.`) : null,
+          N.late.length ? alt(`${nameList(N.late)} keep their rooms from the 26th until they leave for the wedding.`) : null)
+        : card("need-day", "27 Jan · daytime · Vadtal", rDay, rDay === 1 ? "day room" : "day rooms",
+          `${peopleOf(dayUsers)} who come on the 27th${N.asked.length ? `, plus 1 for ${N.asked.map((g) => g.family).join(" and 1 for ")} (the sheet's notes ask for a hall room)` : ""}`,
+          stPill(spareDay >= 0 ? { cls: "ok", ic: "✓", text: `From the 26th's rooms · ${spareDay} spare` } : { cls: "bad", ic: "✕", text: `${-spareDay} more than the 26th's rooms free up` }),
+          dayUsers.length || N.asked.length ? h("div", { class: "gt-fams" }, [...dayUsers, ...N.asked].sort((a, b) => sizeOf(b) - sizeOf(a)).map((g) => famChip(g))) : null,
+          movers.length ? alt(`At ${fmtTime(VENUE_OPEN)} the ${fams(movers.length)} moving to the venue leave ${plural(freed, "room", "rooms")} at Vadtal${AR && freeRooms.length ? ` (${rn(freeRooms.map((r) => r.no))} of the allotment)` : ""}, still yours until ${untilTxt}.`) : null,
+          preOpen.length ? alt(`${nameList(preOpen)} ${preOpen.length === 1 ? "arrives" : "arrive"} at ${fmtTime(firstIn)}, before those rooms are free. Either they wait until about ${fmtTime(VENUE_OPEN)}, or they check into ${plural(roomsOf(preOpen), "room", "rooms")} of the 27th's booking on arrival: a room checked in at ${fmtTime(firstIn)} is theirs until ${fmtTime(firstIn)} on the 28th.`) : null,
+          N.late.length ? alt(`${nameList(N.late)} keep their rooms from the 26th until they leave for the wedding.`) : null),
+      P27 ? card("need-venue", "27 Jan · venue rooms", vUsed, rm(vUsed), `${headsTxt(headsOf(P27.ven), famsIn(P27.ven).size)}, from the 27th's tab, ${fmtTime(VENUE_OPEN)} on the 27th to the morning of the 28th`,
+          stPill(vFree < 0 ? { cls: "bad", ic: "✕", text: `Booked ${vc.rooms} · ${-vFree} short` } : { cls: "ok", ic: "✓", text: [`Booked ${vc.rooms}`, vHeld ? `${vHeld} for the photographers` : "", vFree ? `${vFree} free` : ""].filter(Boolean).join(" · ") }),
+          h("p", { class: "alt" }, see("27", null, "See who is in each room"), "."))
+        : card("need-venue", "27 Jan · venue rooms", vp.used, rm(vp.used), `${peopleOf(movers.concat(N.early.filter(atVenue)))}, from ${fmtTime(VENUE_OPEN)} on the 27th to the morning of the 28th`,
+          stPill({ cls: "ok", ic: "✓", text: [`Booked ${vp.total}`, vp.held ? `${vp.held} for the photographers` : "", vp.rooms > vp.used ? `${vp.rooms - vp.used} free` : ""].filter(Boolean).join(" · ") }),
+          vp.at.length ? alt(vp.at.map((x) => `${x.g.family} (${x.g.guestsMissing ? "?" : x.g.guests})${x.k > 1 ? ` in ${x.k} rooms` : ""}`).join(", ") + ".") : null,
+          stayOn.length ? alt(`No venue room left for ${nameList(stayOn)}, so they stay on at Vadtal, unless they share a venue room with another family.`) : null),
+      P27 ? card("need-27", "Night of 27 Jan · Vadtal", r27, rm(r27), `${headsTxt(headsOf(P27.vad), famsIn(P27.vad).size)}, from the 27th's tab`,
+          stPill(okVad27 ? { cls: "ok", ic: "✓", text: `Booked ${b27} · ${b27 - need27} spare` } : { cls: "bad", ic: "✕", text: `Booked ${b27} · ${need27 - b27} short` }),
+          ((n) => (n ? alt(`${n} of them keep their room from the 26th.`) : null))(P27.vad.filter((r) => r.from26).length),
+          P27.pend.length ? alt(`Plus ${plural(P27.pend.length, "group", "groups")} on the tab with no room number yet: ${whoTxt(P27.pend)}.`) : null,
+          openNot.length ? alt(`Plus ${roomsOf(openNot)} if ${nameList(openNot)} stay the night: the sheet doesn't say when they leave.`) : null)
+        : card("need-27", "Night of 27 Jan · Vadtal", r27, rm(r27), `${peopleOf(vad27)} not at the venue`,
+          stPill(okVad27 ? { cls: "ok", ic: "✓", text: `Booked ${b27} · ${b27 - need27} spare` } : { cls: "bad", ic: "✕", text: `Booked ${b27} · ${need27 - b27} short` }),
+          vad27.length ? alt(`${nameList(vad27)}.${vad27.some((g) => g.inDay <= 26) ? " Those here since the 26th keep their room another 24 hours." : ""}`) : null,
+          N.open.length ? alt(`Plus ${roomsOf(N.open)} if ${nameList(N.open)} stay the night: the sheet doesn't say when they leave.`) : null),
+    );
+
+    // what to ask Vadtal
+    const short26 = r26 - b26, parts27 = [`${r27} for the night`];
+    if (P27 && P27.pend.length) parts27.push(`${P27.pend.length} for the ${P27.pend.length === 1 ? "group" : "groups"} with no room number yet`);
+    if (openNot.length) parts27.push(`${roomsOf(openNot)} if ${nameList(openNot)} stay`);
+    if (dayOwn) parts27.push(`${dayOwn} for the day guests${ownIn != null ? ` arriving at ${fmtTime(ownIn)}` : ""}`);
+    const need27txt = parts27.length > 1 ? `${need27} (${parts27.join(", ")})` : `${need27}`;
+    const atV = P27 ? headsOf(P27.ven) : sum(movers);
+    const ask = [];
+    if (short26 > 0 && b27 - need27 >= short26) {
+      const left = b27 - short26 - need27;
+      ask.push(h("b", null, `What to ask Vadtal: move ${short26} of the 27th's ${b27} rooms to the 26th.`),
+        ` The 26th needs ${r26}${AR ? " in the room allotment" : ""} and has ${b26}. The 27th needs only ${need27txt}${atV ? ` once ${atV} of the family sleep at the venue` : ""}, so ${b27 - short26} on the 27th is still plenty`,
+        left ? `: ${left} spare${N.noDates.length ? `, for the ${fams(N.noDates.length)} with no dates yet` : ""}.` : ".");
+    } else if (short26 > 0) {
+      ask.push(h("b", null, `What to ask Vadtal: ${short26} more rooms for the 26th.`), ` The 26th needs ${r26} and has ${b26}; the 27th needs ${need27txt} of its ${b27}.`);
+    } else {
+      ask.push(h("b", null, "Vadtal: what's booked is enough."), ` The 26th needs ${r26} of its ${b26}, the 27th ${need27txt} of its ${b27}.`);
+    }
+    $("#need-peak").replaceChildren(...ask);
+
+    // what the numbers leave out (with tabs, the "Is everyone in a room?" section lists it family by family)
+    const out = [];
+    if (!tabs) {
+      if (N.noDates.length) out.push(`${fams(N.noDates.length)} with no dates yet: ${nameList(N.noDates)}. Up to ${roomsOf(N.noDates)} more rooms on any night they stay.`);
+      if (N.saidNo.length) out.push(`Said they don't need a stay but are here on the 27th: ${nameList(N.saidNo)}. ${spareDay > 0 ? `The ${spareDay} spare day ${spareDay === 1 ? "room" : "rooms"} can take them to change in, if they ask.` : "Maybe a room to change in, if they ask."}`);
+    } else if (N.noDates.length) out.push(h("span", null, `${fams(N.noDates.length)} with no dates yet aren't in these numbers: ${nameList(N.noDates)}. `, h("a", { href: "#acct" }, "Who else is missing"), "."));
+    const miss = D.guests.filter((g) => g.guestsMissing && g.stay !== "No");
+    if (miss.length) out.push(`No guest count yet, counted as 1: ${miss.map((g) => g.family).join(", ")}.`);
+    $("#need-out").replaceChildren(...(out.length ? [h("h3", null, "Not in these numbers"), h("ul", null, out.map((t) => h("li", null, t)))] : []));
+
+    // one row per family
+    const S = (xs) => new Set(xs.map((g) => g.family));
+    const in26 = S(N.night26), in27 = S(N.night27), v27 = S(vad27), dayU = S(dayUsers), asked = S(N.asked), late = S(N.late), open = S(N.open), noD = S(N.noDates), no = S(N.saidNo), mov = S(movers);
+    const cnt = (g, sub) => { const n = sizeOf(g), k = roomsFor(n, VADTAL); return h("td", { class: "num" }, k, h("small", null, sub ?? (k > 1 ? splitOf(n, k).join(" + ") : n > VADTAL.std ? "extra bedding" : ""))); };
+    const dim = (main, sub) => h("td", { class: "num dim" }, main, sub ? h("small", null, sub) : null);
+    const bad = (main, sub) => h("td", { class: "num bad" }, main, sub ? h("small", null, sub) : null);
+    const nos = (rs) => ranges(rs.map((r) => r.no).sort((a, b) => a - b), true);
+    const of = (g, n) => { const want = g.guestsMissing ? null : g.guests; return h("small", { class: want != null && n !== want ? "bad" : null }, want != null && n !== want ? `${n} of ${want}` : `${plural(n, "person", "people")}`); };
+    const rowsOf = D.guests.filter((g) => tabs ? (P.has(g.family) || in26.has(g.family) || in27.has(g.family) || noD.has(g.family) || (g.inDay === 27)) : (in26.has(g.family) || v27.has(g.family) || venueK.has(g.family) || dayU.has(g.family) || asked.has(g.family) || noD.has(g.family) || no.has(g.family)))
+      .sort((a, b) => (a.inDay ?? 99) - (b.inDay ?? 99) || sizeOf(b) - sizeOf(a) || a.family.localeCompare(b.family));
+    const tabCells = (g) => {
+      const f = g.family, x = P.get(f) || NOWHERE;
+      const c26 = !has.d26 ? (in26.has(f) ? cnt(g) : dim("—")) : x.n26 ? h("td", { class: "num" }, nos(x.r26), of(g, x.n26)) : x.p26 ? dim("?", "no room yet")
+        : in26.has(f) ? bad("✕", "no room") : noD.has(f) ? dim("?", "no dates") : dim("—");
+      const dr = x.day[0];
+      const cDay = dr ? h("td", { class: "num" }, dr.rooms ? "own" : "shared", h("small", null, dr.rooms ? "room from arrival" : `freed at ${fmtTime(VENUE_OPEN)}`))
+        : x.ven.length && !x.vad.length && in26.has(f) ? dim("venue", `from ${fmtTime(VENUE_OPEN)}`)
+        : late.has(f) ? dim("same", "till the wedding") : in26.has(f) ? dim("same") : x.n27 && g.inDay === 27 ? dim(x.ven.length ? "venue" : "Vadtal", "their night's room")
+        : has.day && g.inDay === 27 && !(x.n27 + x.p27) ? bad("✕", "not on the tab") : noD.has(f) ? dim("?") : dim("—");
+      const where27 = [x.ven.length ? `venue ${nos(x.ven)}` : "", x.vad.length ? `Vadtal ${nos(x.vad)}` : ""].filter(Boolean).join(" · ");
+      const c27 = !has.d27 ? (venueK.has(f) ? h("td", { class: "num" }, venueK.get(f), h("small", null, "at the venue")) : v27.has(f) ? cnt(g) : dim("—"))
+        : x.n27 ? h("td", { class: "num" }, where27, of(g, x.n27 + x.p27)) : x.p27 ? dim("?", "no room number")
+        : in27.has(f) ? bad("✕", "no room") : late.has(f) ? dim("—", "leave after the wedding") : x.day.length ? dim("—", "leave after the wedding")
+        : open.has(f) ? dim("?", "leaving not set") : noD.has(f) ? dim("?") : dim("—");
+      return [c26, cDay, c27];
+    };
+    const calcCells = (g) => {
+      const f = g.family;
+      const c26 = in26.has(f) ? cnt(g) : noD.has(f) ? dim("?", "no dates") : dim("—");
+      const cDay = mov.has(f) ? dim("venue", `from ${fmtTime(VENUE_OPEN)}`) : dayU.has(f) ? cnt(g, "a 26th room") : asked.has(f) ? h("td", { class: "num" }, 1, h("small", null, "hall room")) : late.has(f) ? dim("same", "till the wedding") : in26.has(f) ? dim("same") : no.has(f) ? dim("—", "said no stay") : noD.has(f) ? dim("?") : dim("—");
+      const c27 = venueK.has(f) ? h("td", { class: "num" }, venueK.get(f), h("small", null, "at the venue")) : v27.has(f) ? cnt(g) : open.has(f) ? dim("?", "leaving not set") : noD.has(f) ? dim("?") : dim("—");
+      return [c26, cDay, c27];
+    };
+    $("#need-fams-lede").textContent = tabs ? "Where each family is on each tab: room numbers in the tab's order, and how many of the family are there. Red where the tab and the RSVP sheet don't agree."
+      : "Vadtal rooms at 3 a room, 4 with the extra bedding. Venue rooms at 4, or 5 to 6 for one family.";
+    $("#need-table").replaceChildren(
+      h("thead", null, h("tr", null, h("th", { class: "plain" }, "Family"), h("th", { class: "plain num" }, "Guests"),
+        h("th", { class: "plain num" }, "Night of 26"), h("th", { class: "plain num" }, "27 Jan, day"), h("th", { class: "plain num" }, "Night of 27"))),
+      h("tbody", null, rowsOf.map((g) => h("tr", null, h("td", null, h("button", { type: "button", class: "gt-link", "aria-haspopup": "dialog", onclick: () => openFamily(g) }, g.family)),
+        h("td", { class: "num" }, g.guestsMissing ? "?" : g.guests), ...(tabs ? tabCells(g) : calcCells(g))))),
+      h("tfoot", null, h("tr", null, h("td", null, "Rooms"), h("td", null, ""),
+        h("td", { class: "num" }, r26, AR ? h("small", null, `${r26calc} by the dates alone`) : null),
+        h("td", { class: "num" }, rDay, DAY && share.length ? h("small", null, `+ ${freed} freed at ${fmtTime(VENUE_OPEN)}`) : null),
+        h("td", { class: "num" }, r27 + (P27 ? P27.pend.length : 0), vUsed ? h("small", null, `+ ${vUsed} at the venue`) : null))));
+
+    M.D = D;
+    M.FU = followUps(M);
+    ALM = M;
+    renderFollow(M);
+    renderAcct(M);
+    renderAllot(M);
+  }
+
+  /* ---------- the plan view, redrawn ---------- */
   function renderPlan() {
     if (!D) return;
-    if (drag) { dragPending = true; return; }
+    if (drag) { dragPending = true; return; }   // not mid-drag: the room would vanish from under the pointer
     planDirty = false;
-    const root = $("#planner"), ae = document.activeElement;
-    const fk = focusNext || (ae && root.contains(ae) ? ae.getAttribute("data-k") : null);
-    const fval = !focusNext && fk && ae.tagName === "INPUT" ? ae.value : null;
-    focusNext = null;
-    const poolTop = poolEl.scrollTop;
-    const A = allA(), edit = canEdit();
-
-    $("#pl-days").replaceChildren(...DAYS.map((d) => h("button", { type: "button", "aria-pressed": String(d.day === pday), "data-k": `day:${d.day}`,
-      onclick: () => { if (pday === d.day) return; pday = d.day; sel = null; confirmClear = null; planMsg = ""; renderPlan(); } }, d.label)));
-    const sv = $("#pl-save");
-    sv.className = "pl-save" + (store.err || store.note ? " err" : "");
-    sv.textContent = saveText();
-
-    // summary
-    const C = BLOCKS.filter((b) => b.day === pday).map(cfgOf);
-    let beds = 0, heldBeds = 0, rooms = 0, placed = 0;
-    for (const c of C) for (let r = 1; r <= c.rooms; r++) {
-      rooms++;
-      if (c.held[r]) heldBeds += sleeps(c, r); else { beds += sleeps(c, r); placed += usedIn(A, c.id, r); }
-    }
-    const groups = poolGroups(pday), night = groups.find((g) => g.key === "night").fams, open = groups.find((g) => g.key === "open");
-    const need = sum(night), toPlace = night.reduce((n, g) => n + (leftOf(A, pday, g) ?? 0), 0);
-    $("#pl-sum").replaceChildren(
-      tileEl(beds, "beds for guests", `${plural(rooms, "room", "rooms")}${heldBeds ? ` · ${plural(heldBeds, "bed", "beds")} held for photographers` : ""}`),
-      tileEl(need, "staying the night", need > beds ? `Short by ${need - beds} beds` : `${plural(beds - need, "bed", "beds")} to spare`, need > beds),
-      tileEl(placed, "placed in rooms", `${plural(Math.max(0, beds - placed), "bed", "beds")} still free`),
-      tileEl(toPlace, "still to place", open && open.fams.length ? `plus ${sum(open.fams)} with no check-out date` : "of those staying the night", toPlace > 0));
-
-    // actions
-    const acts = [];
-    if (edit) {
-      const nDay = A.filter((a) => a.day === pday).length;
-      acts.push(h("button", { type: "button", class: "pl-btn primary", "data-k": "auto", onclick: () => { autoFill(pday); changed(); } }, "Fill automatically"));
-      if (pday === 26 && D.guests.some((g) => g.room26)) acts.push(h("button", { type: "button", class: "pl-btn", "data-k": "sheet", onclick: () => { useSheetRooms(); changed(); } }, "Use room numbers from the sheet"));
-      if (confirmClear === pday) acts.push(
-        h("span", { class: "pl-stat" }, `Take everyone out of the rooms for ${DAYS.find((d) => d.day === pday).label}?`),
-        h("button", { type: "button", class: "pl-btn danger", "data-k": "clear-yes", onclick: () => { clearDay(pday); focusNext = "clear"; changed(); } }, `Yes, clear ${plural(nDay, "placement", "placements")}`),
-        h("button", { type: "button", class: "pl-btn", "data-k": "clear-no", onclick: () => { confirmClear = null; focusNext = "clear"; renderPlan(); } }, "Cancel"));
-      else acts.push(h("button", { type: "button", class: "pl-btn", "data-k": "clear", disabled: nDay ? null : true, onclick: () => { confirmClear = pday; focusNext = "clear-no"; renderPlan(); } }, "Clear this day"));
-    }
-    $("#pl-actions").replaceChildren(...acts);
-    const pm = $("#pl-msg");
-    pm.hidden = !planMsg;
-    pm.textContent = planMsg;
-
-    // families to place
-    if (sel && !guest(sel)) sel = null;
-    const famRow = (g) => {
-      const placedN = placedOn(A, pday, g.family), left = leftOf(A, pday, g), done = left === 0;
-      if (done && sel === g.family) sel = null;
-      const when = (d, m) => (d == null ? "?" : `${weekday(d)} ${d}${m == null ? "" : " " + fmtTime(m)}`);
-      return h("button", { type: "button", class: "pl-fam" + (done ? " done" : ""), "aria-pressed": String(sel === g.family), "data-k": `fam:${g.family}`,
-        disabled: !edit || done ? true : null, draggable: edit && !done ? "true" : null,
-        ondragstart: startDrag({ type: "fam", family: g.family }, g.family), ondragend: endDrag,
-        onclick: () => { sel = sel === g.family ? null : g.family; planMsg = ""; renderPlan(); } },
-        h("span", { class: "dot " + modeClass(g.mode) }),
-        h("span", { class: "nm" }, g.family, h("small", null, `${g.mode} · ${g.inDay == null ? "no dates" : `${when(g.inDay, g.inMin)} → ${when(g.outDay, g.outMin)}`}`)),
-        h("span", { class: "left" }, done ? "✓" : left ?? "?",
-          h("small", null, done ? `all ${g.guests} placed` : g.guestsMissing ? `count missing${placedN ? ` · ${placedN} placed` : ""}` : placedN ? `of ${g.guests} left` : "to place")));
-    };
-    const groupEl = (gr) => {
-      if (!gr.fams.length) return null;
-      const fs = gr.fams.slice().sort((a, b) => b.guests - a.guests || a.family.localeCompare(b.family));
-      const head = h("h4", null, h("span", null, gr.title), h("span", null, `${sum(fs)} guests`));
-      const body = [h("p", null, gr.desc), h("div", { class: "pl-list" }, fs.map(famRow))];
-      if (!gr.fold) return h("div", { class: "pl-group" }, head, ...body);
-      const key = `${pday}:${gr.key}`;
-      const det = h("details", { open: foldOpen[key] ? true : null }, h("summary", null, head), ...body);
-      det.addEventListener("toggle", () => { foldOpen[key] = det.open; });
-      return h("div", { class: "pl-group" }, det);
-    };
-    const hint = store.mode === "connecting" || (store.mode === "db" && !store.ready) ? "Loading the plan…"
-      : !edit ? "View only."
-      : sel ? `${sel} selected. Press “Put here” on a room, or pick another family.`
-      : "Pick a family, then a room. The number is how many still need a bed that night.";
-    const groupEls = groups.map(groupEl);
-    poolEl.replaceChildren(h("p", { class: "pl-hint", "aria-live": "polite" }, hint), ...groupEls);
-
-    // rooms
-    $("#pl-blocks").replaceChildren(...C.map((c) => {
-      const inBlock = A.filter((a) => a.block === c.id);
-      let cap = 0, used = 0;
-      for (let r = 1; r <= c.rooms; r++) if (!c.held[r]) { cap += sleeps(c, r); used += usedIn(A, c.id, r); }
-      const roomEls = [];
-      for (let r = 1; r <= c.rooms; r++) roomEls.push(roomEl(c, r, inBlock.filter((a) => a.room === r), A, edit));
-      return h("div", { class: "pl-block", id: `block-${c.id}` },
-        h("div", { class: "pl-block-head" },
-          h("div", null, h("span", { class: "pl-place" }, c.place), h("h3", null, c.title), h("p", null, c.note)),
-          h("div", { class: "pl-cfg" },
-            numIn("Rooms", `rooms:${c.id}`, c.rooms, 0, 99, edit, (n) => saveCfg(c, { rooms: n })),
-            numIn("People per room", `bedsdef:${c.id}`, c.beds, 1, 12, edit, (n) => saveCfg(c, { beds: n })),
-            h("span", { class: "pl-stat" }, h("b", null, used), ` of ${cap} guest beds used`))),
-        c.rooms ? h("div", { class: "pl-rooms" }, roomEls) : h("p", { class: "gt-empty" }, "No rooms in this block yet. Set the number of rooms above."));
-    }));
-
-    renderPlanIssues(A, edit);
-    poolEl.scrollTop = poolTop;
-    if (fk) {
-      const el = root.querySelector(`[data-k="${CSS.escape(fk)}"]`);
-      if (el && !el.disabled) { el.focus({ preventScroll: true }); if (fval != null) el.value = fval; }
-    }
+    renderNeed();
   }
 
-  function renderPlanIssues(A, edit) {
-    const byFam = new Map(D.guests.map((g) => [g.family, g]));
-    const cfgs = new Map(BLOCKS.map((b) => [b.id, cfgOf(b)]));
-    const dayName = (d) => (DAYS.find((x) => x.day === d) || { label: fmtDay(d) }).label;
-    const where = (a) => { const c = cfgs.get(a.block); return `${dayName(a.day)} · ${c ? c.title.split(" · ")[0] : a.block} room ${a.room}`; };
-    const items = [];
-    const add = (title, desc, list, lines) => { if ((list && list.length) || (lines && lines.length)) items.push({ title, desc, list, lines }); };
-    add("Not in the tracker", "Placed in a room, but this name isn't in the guest list any more (renamed or removed).", A.filter((a) => !byFam.has(a.family)));
-    add("Room no longer exists", "The number of rooms went down, so these are in a room past the end of the block.",
-      A.filter((a) => { const c = cfgs.get(a.block); return !c || c.day !== a.day || a.room > c.rooms; }));
-    add("In a room held for the photographers", "Move them, or give the room back to guests.",
-      A.filter((a) => { const c = cfgs.get(a.block); return c && c.held[a.room]; }));
-    add("Placed on a night they're not here", "The tracker's dates say they arrive later or leave earlier.",
-      A.filter((a) => {
-        const g = byFam.get(a.family);
-        if (!g) return false;
-        return (g.inDay != null && g.inDay > a.day) || (g.outDay != null && (a.day === 26 ? g.outDay <= 26 : g.outDay < a.day));
-      }));
-    const tooMany = [];
-    for (const d of DAYS) for (const g of D.guests) if (!g.guestsMissing && placedOn(A, d.day, g.family) > g.guests) tooMany.push(...A.filter((a) => a.day === d.day && a.family === g.family));
-    add("More people placed than the family has", "Take some out so the total matches “No. of Guests”.", tooMany);
-    const overRooms = [];
-    for (const c of cfgs.values()) for (let r = 1; r <= c.rooms; r++) { const u = usedIn(A, c.id, r), cap = sleeps(c, r); if (u > cap && !c.held[r]) overRooms.push(`${dayName(c.day)} · ${c.title.split(" · ")[0]} room ${r}: ${u} people, sleeps ${cap}.`); }
-    add("Room over capacity", "Move someone out, or change how many the room sleeps.", null, overRooms);
-    if (unreadable) add("Unreadable placements", `${plural(unreadable, "saved placement", "saved placements")} couldn't be read and ${unreadable === 1 ? "is" : "are"} left out.`, null, []);
-    $("#pl-issues").replaceChildren(...(items.length ? [h("h3", null, "Check the plan"), ...items.map((it) => h("div", { class: "gt-issue" },
-      h("h4", null, it.title, h("span", null, it.list ? plural(it.list.length, "placement", "placements") : "")),
-      h("p", null, it.desc),
-      it.list ? it.list.map((a) => h("div", { class: "pl-issue-row" }, h("span", null, `${a.family} · ${where(a)} · ${plural(a.count, "person", "people")}`),
-        edit ? h("button", { type: "button", class: "pl-btn", "data-k": `rm:${a.path}`, onclick: () => { setCount(a, 0); planMsg = ""; } }, "Remove") : null)) : null,
-      it.lines ? it.lines.map((l) => h("p", null, l)) : null))] : []));
-  }
-
-  /* ---------- room planner: where the plan is kept ---------- */
-  // On the published page: the shared db, so everyone sees one plan. Anywhere else: this browser's storage.
+  /* ---------- room board: where the moves are kept ---------- */
+  // On the published page: the shared db, so everyone sees the same moves. Anywhere else (the Vercel site too): this browser's storage.
   const LS_KEY = "gt-planner-v1";
   const KNOWN = new Set(["invalid_argument", "resource_exhausted", "quota_exceeded", "unavailable", "revoked", "not_granted", "capability_disabled", "capability_removed", "transform_error"]);
   const store = { mode: "connecting", ready: false, readOnly: false, canWrite: null, err: "", note: "" };
@@ -1679,11 +2532,11 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
   function saveText() {
     if (store.mode === "connecting") return "Connecting…";
     if (store.mode === "local") return store.err || "Saved in this browser only.";
-    if (store.readOnly) return store.err || "View only: you can see the plan but not change it.";
-    if (!store.ready) return store.note || "Loading the shared plan…";
+    if (store.readOnly) return store.err || "View only: you can see the rooms but not move anyone.";
+    if (!store.ready) return store.note || "Loading the shared moves…";
     if (store.err) return store.err;
     if (over.size) return "Saving…";
-    return store.note || "Shared: everyone who opens this page sees the same plan.";
+    return store.note || "Shared: everyone who opens this page sees the same moves.";
   }
 
   function put(path, body) {
@@ -1734,7 +2587,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     const c = e && e.code;
     if (c === "revoked" || c === "not_granted" || c === "capability_disabled" || c === "capability_removed" ||
       ((c === "invalid_argument" || c === "transform_error") && store.canWrite == null)) { store.readOnly = true; store.err = ""; }
-    else if (c === "quota_exceeded") store.err = "The shared plan is full, so that change wasn't saved. Clear some placements first.";
+    else if (c === "quota_exceeded") store.err = "The shared moves are full, so that change wasn't saved. Put some moves back first.";
     else if (c === "resource_exhausted") store.err = "Too many changes at once. Wait a moment, then try again.";
     else store.err = "Couldn't save that change. Check the connection and try again.";
   }
@@ -1745,7 +2598,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     try {
       const raw = localStorage.getItem(LS_KEY), v = raw ? JSON.parse(raw) : null;
       if (v && typeof v === "object" && v.docs && typeof v.docs === "object") {
-        for (const p of Object.keys(v.docs)) if (/^(assignments|blocks)\/[^/]+$/.test(p) && v.docs[p] && typeof v.docs[p] === "object") server.set(p, v.docs[p]);
+        for (const p of Object.keys(v.docs)) if (/^moves\/[^/]+$/.test(p) && v.docs[p] && typeof v.docs[p] === "object") server.set(p, v.docs[p]);
       }
     } catch (e) { store.err = "Not saved: this browser is blocking storage."; }
     changed();
@@ -1772,7 +2625,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     const got = new Set(), fresh = new Set();
     let dead = false;
     const timer = setTimeout(() => {
-      if (fresh.size < 2) { store.note = got.size ? "This may be out of date: still waiting for the latest plan." : "The shared plan is taking a while to load. Check the connection."; changed(); }
+      if (!fresh.size) { store.note = got.size ? "This may be out of date: still waiting for the latest moves." : "The shared moves are taking a while to load. Check the connection."; changed(); }
     }, 10000);
     const onColl = (coll) => (snap) => {
       const pre = coll + "/";
@@ -1784,8 +2637,8 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       }
       got.add(coll);
       if (!snap.metadata.fromCache) fresh.add(coll);
-      if (got.size === 2) store.ready = true;
-      if (fresh.size === 2) { clearTimeout(timer); store.note = ""; }
+      if (got.size === 1) store.ready = true;
+      if (fresh.size === 1) { clearTimeout(timer); store.note = ""; }
       changed();
     };
     const onErr = (e) => {
@@ -1795,12 +2648,11 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       store.note = "";
       store.ready = true;
       store.readOnly = true;
-      store.err = e && e.code === "revoked" ? "" : "Lost the live link to the shared plan. Reload the page to see the latest.";
+      store.err = e && e.code === "revoked" ? "" : "Lost the live link to the shared moves. Reload the page to see the latest.";
       changed();
     };
     try {
-      db.collection("assignments").onSnapshot(onColl("assignments"), onErr);
-      db.collection("blocks").onSnapshot(onColl("blocks"), onErr);
+      db.collection("moves").onSnapshot(onColl("moves"), onErr);
     } catch (e) { onErr(e); }
   }
 
@@ -1861,7 +2713,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
   route();
   startStore();
   loadLive();
-  window.__guestTravel = { get data() { return D; }, parseWorkbook };
+  window.__guestTravel = { get data() { return D; }, parseWorkbook, setData };
 })();
 </script>
 </body>

@@ -106,10 +106,10 @@ five cards, two FAQs, the Ravals first, the last row centred, and no nav on phon
 ## Guest travel dashboard (`/travel`), 1 Dec 2026
 
 **https://riya-hemang-invite.vercel.app/travel** is the family's planning page, not for guests: who arrives and leaves when
-(check-in and check-out bar charts with filters), rooms, the 56-seat bus at Nadiad station, and a room planner. Nothing on the
+(check-in and check-out bar charts with filters), rooms, the 56-seat bus at Nadiad station, and a room board. Nothing on the
 invite links to it. Hemang wanted it here so his brother could open it on an iPhone without Claude (the private Claude artifact
 can only be shared inside Hemang's work organization). **It has no password, by Hemang's choice**: anyone who opens `/travel` sees every guest's
-name, travel and room. The room planner saves only in that phone's browser, so plans aren't shared between people.
+name, travel and room. Moves on the room board are saved only in that phone's browser, so they aren't shared between people.
 
 - `travel.html` (repo root; `cleanUrls` serves it at `/travel`) is generated: don't edit it. Its source is `guest-travel/`
   (`template.html`, `build.py`, `extract_raw.py`), which `.git/info/exclude` keeps out of the repo.
@@ -123,6 +123,79 @@ name, travel and room. The room planner saves only in that phone's browser, so p
 - The built-in copy only matters when the live sheet can't be read. To refresh it: `cd guest-travel` and
   `python -I build.py "<path to the tracker .xlsx>"`. It writes `guest-travel/index.html`, `guest-travel/artifact.html`
   (the private Claude artifact, which can't reach `/api/travel`) and `travel.html`. Commit and push `travel.html` only.
+- **Rooms to book (2 Dec 2026):** the first section of "Rooms & bus planner" (`#need`) works out the rooms needed from the
+  sheet's dates, live, on **Hemang's plan**: the family sleeping at Vadtal on both nights (26th and 27th) moves to the
+  venue's rooms at **8 AM on the 27th** and sleeps there that night (at least 40 of them); **a Vadtal room is held for 24
+  hours from check-in** (the 26th's train gets in at 5:30 PM, so until about 5:30 PM on the 27th, just before the 6 PM
+  wedding), so the Vadtal rooms they leave at 8 AM go to the guests who come for the day. Four cards: the night of 26 Jan
+  (Vadtal), 27 Jan daytime at Vadtal (day guests, plus any "no stay" family whose notes ask for a room, against the rooms the
+  movers free; the 5:30 AM arrivals either wait until 8 or check into a 27th room on arrival), 27 Jan venue rooms (the
+  both-nights families, biggest first, a family never split; then anyone arriving on the 27th to stay), and the night of
+  27 Jan at Vadtal (whoever isn't at the venue). Under them, "What to ask Vadtal": move rooms from the 27th's booking to the
+  26th when the 26th is short and the 27th has room to spare. Room sizes, from Hemang:
+  **a Vadtal Mandir room sleeps 3, or 4 with an extra bedding; a banquet (venue) room sleeps 4, or 5 to 6 for one family.**
+  Each family gets rooms of its own (families aren't mixed), split evenly, with the extra bedding used only where it saves a
+  whole room: rooms = max(1, ceil((guests − spare beds) / sleeps)), with sleeps 3 and 1 spare bed at Vadtal, sleeps 4 and
+  2 spare beds at the venue (`roomsFor` in `template.html`). Bookings as Hemang gave them: 10 Vadtal rooms for the
+  26th, 32 Vadtal rooms for the 27th, and 10 venue rooms for the 27th only (ready at 8 AM, check-out 8 to 9 AM next day;
+  room 10 sleeps 2 and is held for the one or two photographers, so 9 rooms are for family). Families with no dates, no count, or "no stay" are listed under the
+  numbers, not counted in them. A per-family table sits in the fold under it.
+- **Room allotment tab (2 Dec 2026):** the family added a **"Room Allotment 26th"** tab to the RSVP sheet, with columns
+  `names | family | Room | needs extra bedding`. Each person is a row, a blank row ends a room, and the Room column on a
+  room's first row is how many rooms that group takes (1), not a room number. The day comes from the tab's name; the header
+  is found by a "names" column plus a "bedding" column (`parseAllot` in `template.html`). Here families share rooms, so when
+  the tab exists it **wins over the per-family maths for the 26th**: the night-of-26th card counts its rooms (20 for 64
+  people, 6 with extra bedding, on 2 Dec), and "What to ask Vadtal" uses that number. The day card's freed rooms are only
+  the allotment rooms where everyone moves to the venue at 8 AM. A room with anyone staying on, or leaving after the wedding,
+  is kept. A new section, `#allot` ("Room allotment · 26 Jan", after `#need`), shows one tile per room, numbered in the
+  tab's order. Each tile says what happens to the room on the 27th ("Free from 8 AM", "Kept till the wedding", "Kept for
+  the night of the 27th", or "Check the dates"), and the four can be tapped to filter. Above the tiles, "Worth fixing in
+  the tab" lists count mismatches with the RSVP sheet, family names not in it, people allotted who aren't there on the
+  26th, RSVP families for the 26th with no room, anyone listed in two rooms, and rooms over 4 or with 4 and no extra
+  bedding. Family names match loosely (case, spaces and punctuation ignored). The family card shows that family's
+  allotment rooms in place of the tracker's older "Stay on 26th" numbers. Without the tab, the section hides and the
+  cards go back to the per-family numbers.
+- **27th and same-day tabs (3 Dec 2026):** two more tabs. **"Room Allotment 27th"** has the 26th tab's columns plus a
+  comment column. A one-cell row naming a place ("Wedding venue", "Vadtal …") starts a section, so each room is a venue
+  room or a Vadtal room for the night. A group with a blank Room column is "no room yet" (`pending`), not a room. A Room
+  value of 0 counts the same way. **"Same Day leaving rooms - requir…"** (the export cuts tab names at 31 characters) has
+  `family | people | rooms | extra bedding | comment`, one row per family. Rooms 0 means they share the rooms freed at 8 AM.
+  A label naming two families ("Chandra & Suni") matches both (`famsOf`). `parseDayUse` finds it by a "people" plus a
+  "bedding" column.
+  - When the 27th tab exists, the movers are families with a venue room and none at Vadtal. A 26th room is "kept for
+    the night of the 27th" when a 27th Vadtal room has at least half the same people.
+  - The cards read all three tabs: the 26th, day rooms (own rooms from the same-day tab, the rest sharing the freed
+    rooms at 4 a room), venue rooms and the Vadtal night. "What to ask Vadtal" counts the 27th as night rooms plus
+    no-number groups plus own day rooms.
+  - A new section, `#acct` ("Is everyone in a room?"), checks the RSVP sheet against the tabs night by night. It shows
+    tiles ("66 of 68") and lists for "Not in a room", "Counts that don't match the RSVP sheet" and "To fill in or fix in
+    the RSVP sheet". `#allot` has a day switcher (Night of 26 / 27 Jan · day / Night of 27), and the per-family table
+    shows room numbers per tab.
+  - The family card's Stay row has one line per tab.
+  - **"Stay in same room as they were staying on 26th"** in the 27th tab's comment column (Hemang, 3 Dec) marks the
+    families at Vadtal on both nights: that Vadtal room keeps its 26th room number ("same room as the 26th"), matched on
+    anyone in it. Without the comment a room still matches when half its people or more were in one 26th room.
+  - **A family label with two names is not two families.** "Naresh Bhuj & dhamu" is Naresh's group of 2, and "rupal,
+    parul, dhammu family" is 2 more; dhamu is named only to tie them to the "dhamu" row (Hemang, 3 Dec). Nobody is counted
+    twice, so the page has no double-count check. An exact family name always wins over splitting a label (`famsOf`).
+- **Room board and follow-up note (3 Dec 2026):** Hemang had already allotted most rooms in the tabs and wanted them
+  kept, shown by name, with a way to move people. `#allot` is now a **room board** for each view (Night of 26 / 27 Jan ·
+  day / Night of 27): every person is a chip in their room, coloured by family (the family's row in the RSVP sheet
+  stepped round the colour wheel, `hueOf`), and a "Not in a room yet" tray comes first. When the RSVP sheet counts more
+  people than a tab names, the extra ones show as italic "guest" chips, so the board always adds up to the sheet. The
+  same-day view seats day guests from the same-day tab: own rooms first, then the rooms freed at 8 AM, 4 to a room.
+  - Tap a chip (or a family's name for all of them), then **Move here** on a room or **Another room** for a new one; on a
+    computer, drag. Escape cancels. A tile warns when a room is over its beds or needs an extra bedding.
+  - The family list above the board puts problems first (not in a room, counts that differ from the sheet, follow-up).
+    Tapping a family lights up its rooms, with Pick all, See their card and Show everyone.
+  - Moves are docs `moves/<view>~<person>` (`{view, person, room}`). On Vercel they live only in that browser
+    (localStorage `gt-planner-v1`); only the private Claude artifact shares them through its db. "Your moves" lists them
+    with Put back, Put all back, and **Copy the list** so someone can update the sheet's tab. The tab stays the record.
+  - The old planner (adding whole families to rooms, editing room counts) is gone. Bookings are fixed in `template.html`
+    ("rooms booked"): 10 Vadtal rooms on the 26th, 32 on the 27th, 10 venue rooms.
+  - A **red "To follow up" note** (`#follow`) opens the plan view. It lists families still to confirm: no arrival or
+    leaving date, "Stay required" not filled in, or no guest count, with travel not known or car not confirmed added
+    (`followUps`). Families who said no stay are left out unless a room tab has them. They get a red ! on the board.
 
 ## Repo, hosting, preview
 
