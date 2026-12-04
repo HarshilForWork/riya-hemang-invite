@@ -209,9 +209,19 @@ name, travel and room. Moves on the room board are saved only in that phone's br
   - **Room numbers come from the tabs' "Room No" / "Room no" column** (the 27th's sits on the row above its header), so
     the rooms read 1–22, 101–103 and the venue's 1–10, as in the sheet. The same-day tab's "Room no" column places each
     family (Gamai over 5–10, evenly). The "guest" chips that topped families up to the RSVP count are gone: the tabs are the record.
-  - **Extra rooms, in red:** the 26th tab's "Note: … 23,24,25,26,27,28" row lists them, on both nights. Room 23 has
-    Photographer 1–2 (`PHOTOGRAPHERS = 2`); Hemang's friends (the "Hemang friend" count, 20) are Friend 1–20, split evenly
-    over the other rooms. They're placeholders until the names come.
+  - **Extra rooms, in red:** the 26th tab's "Note: … 23,24,25,26,27,28" row lists them, on both nights. Hemang, 4 Dec:
+    "for 26th there will be 3 photographer, and there are 10 people w photographer for the wedding day (the 3 from 26th
+    are included)" and "will divide the rooms in 4 and 2". So the first 2 (23–24) are Photographer 1–3 on the 26th and
+    1–10 on the 27th (`PHOTOGRAPHERS = { 26: 3, 27: 10 }`); the other 4 (25–28) are Friend 1–20, 5 each (the
+    "Hemang friend" count). Five to a room is fine ("its manageable"), so these rooms show "5 people", never "too full".
+    They're placeholders until the names come.
+  - **Families table:** "Room (26th)", "Traveling 26th" and "Notes" are gone ("we dont need these columns here").
+  - **Rooms page summary** (`renderSum`), above the day switcher, worked out from the boards: Vadtal rooms used on the
+    26th only (17: 1–14, 17, 18, 21), the 27th only, day or night (5: 29, 30, 101–103), both days (11: 15, 16, 19, 20,
+    22–28), the Vadtal total (33), and the venue's rooms on the 27th (10). Under it, in red, `PENDING`: ask Riya's father
+    whether 101–103 (5:30 AM on the 27th to 7 AM on the 28th) count as one day or two, and whether the 26th's rooms can
+    be kept until 11 PM on the 27th; the friends' names, dates and travel; the photographers' names. Edit the list in
+    `template.html` as things are settled.
   - Bookings in the config now match the final plan: Vadtal 28 rooms on the 26th, 14 on the 27th; venue 10, none held.
 
 ## Repo, hosting, preview
