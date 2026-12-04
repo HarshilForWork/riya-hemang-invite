@@ -367,6 +367,14 @@ a.gt-tile:hover .l { text-decoration: underline; text-underline-offset: 3px; }
 /* follow up: not confirmed in the RSVP sheet yet */
 .fu-tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bad); background: var(--bad-bg); border-radius: 999px; padding: 1px 7px; }
 .bd-lg.bad .fu-tag { background: var(--surface); }
+/* placeholders: rooms for Hemang's friends and the photographers, still to be named (Hemang, 4 Dec: keep them red) */
+.bd-room.ph { border-color: var(--bad); box-shadow: inset 3px 0 0 var(--bad); background: var(--bad-bg); }
+.bd-room.ph .bd-fam { background: var(--surface); box-shadow: inset 3px 0 0 var(--bad); }
+.bd-room.ph .bd-fh .nm, .bd-room.ph .al-head b { color: var(--bad); }
+.bd-chip.ph { color: var(--bad); border-color: var(--bad); }
+.bd-chip.ph[aria-pressed="true"] { background: var(--bad); color: var(--bg); }
+.bd-lg.ph { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.al-days { margin-bottom: 4px; }
 .fu-mark { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--bad); color: var(--bg); font-size: 11px; font-weight: 700; flex: none; }
 .fu-note { border-left: 3px solid var(--bad); background: var(--bad-bg); border-radius: 0 8px 8px 0; padding: 12px 16px 14px; display: grid; gap: 6px; }
 .fu-note h2 { color: var(--bad); }
@@ -456,12 +464,11 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
 </head>
 <body>
 <header class="gt-wrap gt-top tabs">
-  <div class="gt-eyebrow">Riya &amp; Hemang · Nadiad · 26–28 January 2027</div>
   <h1>Guest travel &amp; stay</h1>
-  <p class="gt-sub" id="src"></p>
+  <p class="gt-sub" id="src" hidden></p>
   <nav class="gt-views" aria-label="Views">
     <a href="#guests" id="tab-guests" aria-current="page">Guests &amp; travel</a>
-    <a href="#plan" id="tab-plan">Rooms &amp; bus planner</a>
+    <a href="#plan" id="tab-plan">Rooms</a>
   </nav>
 </header>
 
@@ -478,96 +485,23 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       </div>
       <div class="gt-legend" id="bars-legend"></div>
     </div>
-    <figure class="gt-fig">
-      <div class="gt-chart" id="chart-flow"></div>
-      <figcaption class="gt-cap">Tap a bar to jump to that time, or a name for the family's details.</figcaption>
-    </figure>
+    <figure class="gt-fig"><div class="gt-chart" id="chart-flow"></div></figure>
     <div id="flow-list"></div>
   </section>
 
-  <section class="gt-sec folds" aria-label="More details">
-  <details class="gt-more" id="stays"><summary><h2>Rooms and nights</h2></summary><div class="gt-in">
-    <p class="gt-lede">Who sleeps in Nadiad each night, from the check-in and check-out dates. Room numbers come from the “Stay on 26th” column. For how many rooms that means, see <a href="#need">Rooms to book</a>.</p>
-    <div class="gt-rooms" id="rooms"></div>
-    <h3 class="gt-h3gap">Length of stay</h3>
-    <div class="gt-tablewrap"><table class="gt-table" id="patterns" style="min-width: 520px"></table></div>
-  </div></details>
-
-  <details class="gt-more" id="gaps"><summary><h2>Needs a look</h2></summary><div class="gt-in">
-    <p class="gt-lede">Blanks and mismatches in the tracker, worth filling in before rooms and pickups are fixed.</p>
-    <div class="gt-issues" id="issues"></div>
-    <h3 class="gt-h3gap">About the sheet itself</h3>
-    <div class="gt-issues" id="sheet-issues"></div>
-  </div></details>
-
-  <details class="gt-more" id="families"><summary><h2>All families</h2></summary><div class="gt-in">
-    <p class="gt-lede">Tap a column heading to sort.</p>
+  <section class="gt-sec" id="families" aria-label="All families">
     <div class="gt-tablewrap"><table class="gt-table" id="table"></table></div>
-  </div></details>
-
-  <details class="gt-more" id="tickets"><summary><h2>Tickets booked</h2></summary><div class="gt-in">
-    <p class="gt-lede">From the ticket list in the workbook. These are named passengers, not families, so the filters don't apply here.</p>
-    <div class="gt-tix" id="tix"></div>
-  </div></details>
-
-  <details class="gt-more" id="trains"><summary><h2>Train options in the sheet</h2></summary><div class="gt-in">
-    <p class="gt-lede">Overnight trains are shown on the day they actually arrive or leave.</p>
-    <div class="gt-tablewrap"><table class="gt-table" id="trains-table" style="min-width: 680px"></table></div>
-    <h3 class="gt-h3gap">Who's handling what</h3>
-    <dl class="gt-tasks" id="tasks"></dl>
-  </div></details>
   </section>
 </main>
 
 <main class="gt-wrap" id="view-plan" hidden>
-  <section class="gt-sec first" id="follow" hidden><div class="fu-note" id="follow-in"></div></section>
-
-  <section class="gt-sec first" id="need">
-    <h2>Rooms to book</h2>
-    <p class="gt-lede">From the room tabs in the sheet where it has them (the 26th, the same-day guests, the 27th), else worked out from the dates. The plan: the family sleeping at Vadtal on both nights moves to the venue’s rooms at 8 AM on the 27th, and the Vadtal rooms they leave go to the guests who come for the day. A Vadtal room is yours for 24 hours from check-in and sleeps 3, or 4 with an extra bedding. A venue room sleeps 4, or 5 to 6 for one family.</p>
-    <div class="nd-cards" id="need-cards"></div>
-    <p class="nd-peak" id="need-peak"></p>
-    <div class="nd-out" id="need-out"></div>
-    <details class="gt-more" id="need-fams"><summary><span>Rooms for each family</span></summary><div class="gt-in">
-      <p class="gt-lede" id="need-fams-lede">Vadtal rooms at 3 a room, 4 with the extra bedding. Venue rooms at 4, or 5 to 6 for one family.</p>
-      <div class="gt-tablewrap"><table class="gt-table" id="need-table" style="min-width: 560px"></table></div>
-    </div></details>
-  </section>
-
-  <section class="gt-sec" id="acct" hidden>
-    <h2>Is everyone in a room?</h2>
-    <p class="gt-lede">Everyone in the RSVP sheet against the room tabs, night by night. Tap a family to see their card.</p>
-    <div class="gt-tiles ac-tiles" id="acct-tiles"></div>
-    <div class="ac-lists" id="acct-lists"></div>
-  </section>
-
-  <section class="gt-sec" id="allot" hidden>
-    <h2>Room allotment</h2>
-    <p class="gt-lede">Everyone by name, room by room, from the room tabs in the sheet. Each family has its own colour, so no one gets lost. Tap a name, or a family’s name for all of them, then <b>Move here</b> on a room; on a computer you can drag them too.</p>
+  <section class="gt-sec first" id="allot" hidden>
     <div class="pl-days al-days" id="allot-days" role="group" aria-label="Which day"></div>
-    <div class="al-sum" id="allot-sum"></div>
-    <div class="nd-out al-checks" id="allot-checks"></div>
     <div class="bd-famsec" id="allot-fams"></div>
-    <div class="al-key" id="allot-key" role="group" aria-label="Show rooms"></div>
     <p class="pl-msg bd-msg" id="allot-msg" aria-live="polite" hidden></p>
     <div class="al-groups" id="allot-grid"></div>
     <div class="bd-changes" id="allot-changes"></div>
     <div class="bd-bar" id="allot-bar" role="region" aria-label="People picked to move" hidden></div>
-  </section>
-
-  <section class="gt-sec" id="bus">
-    <h2>Bus at the station</h2>
-    <p class="gt-lede">Train guests getting off or on at Nadiad station, trip by trip. Each trip has to fit on one bus.</p>
-    <div class="bus-top">
-      <label class="pl-num">Seats on the bus <input type="number" id="bus-seats" min="1" max="200" step="1" value="56" inputmode="numeric"></label>
-      <div class="bus-verdict" id="bus-verdict" aria-live="polite"></div>
-    </div>
-    <div class="gt-legend" id="bus-legend"></div>
-    <div class="gt-chart" id="bus-chart"></div>
-    <details class="gt-more"><summary><span>Families on each trip</span></summary><div class="gt-in">
-      <div class="bus-runs" id="bus-runs"></div>
-      <p class="gt-note" id="bus-note"></p>
-    </div></details>
   </section>
 </main>
 
@@ -586,7 +520,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
 <div class="gt-tip" id="tip" hidden></div>
 <dialog class="gt-sheet" id="fam-sheet" aria-labelledby="fam-title"><div class="gt-sheet-in" id="fam-body"></div></dialog>
 
-<script type="application/json" id="seed">{"file":"Wedding_Guest_RSVP_Tracker_2027 (2).xlsx","saved":"01 Dec 2026","sheets":[{"name":"Wedding RSVP Tracker","rows":[["Brother's Wedding Guest RSVP & Travel Tracker (Jan 26 - Jan 27, 2027)"],[],["Invitee / Family Name","No. of Guests","Traveling on 26th","Mode of Travel (26th)","Stay on 26th ","Traveling on 27th","Mode of Travel (27th)","Stay Required","Notes / Remarks","Check In Date ","Check in Time","Check Out date","Check out Time"],["Bhimji Bhai",10,"Yes",null,"1,2",null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Shambhu Bapa",2,"Yes",null,3,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Laxmidas",4,"No",null,null,null,"unknown","Yes"],["Vadala family",9,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Borivali",2,"No",null,null,null,"Train","Yes"],["Darshana Fui ",2,"Yes",null,4,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Alpa fui",3,"Yes",null,5,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Anita",4,"Yes",null,6,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Daksha",1,"No",null,null,null,"Train","Yes"],["Vimda",2,"No",null,null,null,"Car/Unknown","Yes"],["Chandra",2,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Sunita",2,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Maiya fui",1,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Shanta Fui",1,"No",null,null,null,"Train","Yes",null,"26th","8.30 PM","28th","7.00 AM"],["Naresh Bhuj",1,"No",null,null,null,"unknown","Yes",null,"27th","10.00 AM"],["Raja",5,"Yes",null,null,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Dipesh",6,"Yes",null,"7,8",null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Bapa",3,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Kalpesh kasturi",2,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Nilesh",4,null,null,null,null,"Train","Yes",null,"27th","5.30 AM","28th","7.00 AM"],["Pradip",4,"No",null,null,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Jyoti",4,"Yes",null,9,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Pary Nanana",8,"No",null,null,null,"Car","No",null,"27th","10.00 AM","27th","11.00 PM"],["Mayuri",4,"Yes",null,10,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Damji Bhai Valley",2,"No",null,null,null,"Car/Unknown","No",null,"27th","10.00 AM"],["papu and bhilad",4,"No",null,null,null,"unknown","Yes"],["Gamai",20,"No",null,null,null,"Car","No","Give one hall room ot them ","27th","10.00 AM","27th","11.00 PM"],["Sureshmama",1,"No",null,null,null,"Unknown","Yes",null,"27th","5.30 AM"],["Sakrimasi",4,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Sakshi, Deena",4,"Yes",null,11,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Hemang friend",20,"No",null,null,null,"unknown","Yes"],["Total Guests",141],[],["Tasks "],[],["Transportation from Station to Venue","Karan / Sumeer "],["Stay at Vadtal","Harish/ Pratham"],["Transportation from Venue to Stay","Pratik/ Harsh "],["Management at Venue ","Harshil/ Shlok"],[],["Train Options for 26th "],["Shatabdi Plus "],[],[],[],[],[],[],[],[],[],[],[],[null,null,null,null,null,"Bombay -- Nadiad "],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"26th January 2027","Gujarat Mail",12901,"Sleeper - 310\n3 AC - 735","Dadar - Evening 9.40 PM","Nadiad - Early Morning 4.08 AM"],[],[],[null,null,null,null,null,"Nadiad -- Bombay"],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"27th January","Gujarat Mail",12092,"3 AC - 785","Nadiad - Night of wedding 11.30 PM","Bandra - Evening 6.15 AM"],["For guests on 27th ",null,null,null,null,"28th January 2027","Gujarat Superfast express",22954,"CC - 655","Nadiad - Morning 7.52 AM","Bandra - Evening 4.04 PM"],["shatabdi plus below option ",null,null,null,null,"28th January 2027","Saurashtra express",19016,"\n3 AC - 735","Nadiad - Morning 8.47 AM","Dadar - 7.20 PM"],[],[],[],[null,null,null,null,null,null,null,"Family"],[],[],[null,null,null,null,null,"Bombay -- Nadiad "],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"26th January 2027","Dee Garibrath",12216,"3 AC - 580","Bandra - Afternoon 12 PM","Nadiad - Evening 5.48 PM"],[null,null,null,null,null,"26th January 2027","Gujarat Mail",12901,"Sleeper - 310\n3 AC - 735","Dadar - Evening 9.40 PM","Nadiad - Early Morning 4.08 AM"],[],[],[null,null,null,null,null,"Nadiad -- Bombay"],[],[null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,"27th January","Gujarat Mail",12092,"3 AC - 785","Nadiad - Night of wedding 11.30 PM","Bandra - Morning 6.15 AM"],[null,null,null,null,null,"27th January","BVC BDTS SF Express",12972,"3 AC - 785","Nadiad - Post wedding 12.38 AM","Bandra - Morning 8.20 AM"],[null,null,null,null,null,"28th January 2027","Gujarat Superfast express",22954,"CC - 655","Nadiad - Morning 7.52 AM","Bandra - Evening 4.04 PM"],[null,null,null,null,null,"28th January 2027","Saurashtra express",19016,"\n3 AC - 735","Nadiad - Morning 8.47 AM","Dadar - 7.20 PM"],[null,null,null,null,null,"28th January 2027","MMCT Double Decker",12932,"CC-655","Nadiad - Morning 6.17 AM","Mumbai Central - 1.05 PM "],[],[],[],[],[],["Return on 28th for guests "],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],["Another Departure Option for family "]]},{"name":"Sheet1","rows":[[],[],[],[],[],[],[null,null,null,null,null,"tickets",null,"Bombay To Nadiad"],[],[null,null,null,null,null,"Sr. No","Travel Date","train No","Train name","Passenger Name",null,null,"Boarding ","Destination"],[null,null,null,null,null,1,46048,12216,"DEE Garibrath","Chetna praful bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,2,46048,12216,"DEE Garibrath","Harshil Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,3,46048,12216,"DEE Garibrath","Bhimji Damji Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,4,46048,12216,"DEE Garibrath","Saraswatiben Bhimji Bhanushali ",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,5,46048,12216,"DEE Garibrath","Harsh Praful Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,6,46048,12216,"DEE Garibrath","Mayuri Pratap Gajra ",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,7,46048,12216,"DEE Garibrath","Hemang Praful Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,8,46048,12216,"DEE Garibrath","Parvati Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,9,46048,12216,"DEE Garibrath","Nishtha Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,10,46048,12216,"DEE Garibrath","Mayaben Nainsi Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,11,46048,12216,"DEE Garibrath","Pratap Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,12,46048,12216,"DEE Garibrath","Hemlata Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,13,46048,12216,"DEE Garibrath","Jaykumar Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,14,46048,12216,"DEE Garibrath","Dipika Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,15,46048,12216,"DEE Garibrath","Jitendra Sambhulal Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,16,46048,12216,"DEE Garibrath","Shambhuram Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[],[],[null,null,null,null,null,"tickets",null,"Nadiad To Bombay "],[],[null,null,null,null,null,"Sr. No","Travel Date","train No","Train name","Passenger Name",null,null,"Boarding ","Destination"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Chetna praful bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Harshil Mahendra Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Parvati Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Bhimji Damji Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Saraswatiben Bhimji Bhanushali ",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Nishtha Mahendra Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Mayaben Nainsi Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Jitendra Sambhulal Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Shambhuram Bhanushali",null,null,"Nadiad","Mumbai Central"]]}]}</script>
+<script type="application/json" id="seed">{"file":"RSVP sheet","fetched":"2026-12-04T18:18:00+00:00","sheets":[{"name":"Wedding RSVP Tracker","rows":[["Brother's Wedding Guest RSVP & Travel Tracker (Jan 26 - Jan 27, 2027)"],[],["Invitee / Family Name","No. of Guests","Rooms Needed","Room allotment","Traveling on 26th","Mode of Travel (26th)","Stay on 26th ","Traveling on 27th","Mode of Travel (27th)","Stay Required","Notes / Remarks","Check In Date ","Check in Time","Check Out date","Check out Time"],["Bhimji Bhai",10,3,"done","Yes",null,"1,2",null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Shambhu Bapa",2,1,"done","Yes",null,3,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Laxmidas",8,null,null,"No",null,null,null,"Car","Yes",null,"27th","10.00 AM","28th","7.00 AM"],["Vadala family",9,3,"done","No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["dhamu",1,null,"done","No",null,null,null,"Train","Yes",null,"26th",0.8125,"28th","7.00 AM"],["Darshana Fui ",2,null,"done","Yes",null,4,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Alpa fui",3,null,"done","Yes",null,5,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Anita",4,null,"done","Yes",null,6,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Daksha",1,null,null,"No",null,null,null,"Train","Yes",null,"26th","8.30 PM","28th","7.00 AM"],["Vimda",3,null,null,"No",null,null,null,"Car/Unknown","Yes",null,"26th","8.30 PM","28th","7.00 AM"],["Chandra",2,null,null,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Sunita",2,null,null,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Maiya fui",1,"same room as shambhu bappa in 1","done","No",null,null,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["dhiru",1,null,null,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","28th","7.00 AM"],["Naresh Bhuj & dhamu",2,null,null,"No",null,null,null,"unknown","No",null,"27th","10.00 AM"],["rupal, parul , dhammu family",2,null,null,null,null,null,null,null,"Yes",null,"27th","5.30 AM","28th","7.00 AM"],["Raja",5,null,null,"Yes",null,null,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Dipesh",6,null,null,"Yes",null,"7,8",null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Shankar Bapa",2,null,null,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Kalpesh kasturi",2,null,null,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Nilesh",4,null,null,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","28th","7.00 AM"],["Pradip",5,null,null,"No",null,null,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Jyoti",4,null,null,"Yes",null,9,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Pary Nanana",8,null,null,"No",null,null,null,"Car","No",null,"27th","10.00 AM","27th","11.00 PM"],["Mayuri",4,null,null,"Yes",null,10,null,"Train","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Damji Bhai Valley",2,null,null,"No",null,null,null,"Car","No","No need for them"],["papu and bhilad",4,null,null,"No",null,null,null,"Train","Yes",null,"26th","5.30 PM","27th","11.00 PM"],["Gamai",20,null,null,"No",null,null,null,"Car","No","Give one hall room ot them ","27th","10.00 AM","27th","11.00 PM"],["Sureshmama",2,null,null,"No",null,null,null,"Unknown","Yes",null,"27th","5.30 AM","28th","7.00 AM"],["Sakrimasi",4,null,null,"No",null,null,null,"Train","Yes",null,"27th","5.30 AM","27th","11.00 PM"],["Sakshi, Deena",4,null,null,"Yes",null,11,null,"Car","Yes",null,"26th","5.30 PM","28th","7.00 AM"],["Hemang friend",20,null,null,"No",null,null,null,"unknown","Yes"],["Total Guests",149],[],["Tasks "],[],["Transportation from Station to Venue","Karan / Sumeer "],["Stay at Vadtal","Harish/ Pratham"],["Transportation from Venue to Stay","Pratik/ Harsh "],["Management at Venue ","Harshil/ Shlok"],[],["Train Options for 26th "],["Shatabdi Plus "],[],[],[],[],[],[],[],[],[],[],[],[null,null,null,null,null,null,null,"Bombay -- Nadiad "],[],[null,null,null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,null,null,"26th January 2027","Gujarat Mail",12901,"Sleeper - 310\n3 AC - 735","Dadar - Evening 9.40 PM","Nadiad - Early Morning 4.08 AM"],[],[],[null,null,null,null,null,null,null,"Nadiad -- Bombay"],[],[null,null,null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,null,null,"27th January","Gujarat Mail",12092,"3 AC - 785","Nadiad - Night of wedding 11.30 PM","Bandra - Evening 6.15 AM"],["For guests on 27th ",null,null,null,null,null,null,"28th January 2027","Gujarat Superfast express",22954,"CC - 655","Nadiad - Morning 7.52 AM","Bandra - Evening 4.04 PM"],["shatabdi plus below option ",null,null,null,null,null,null,"28th January 2027","Saurashtra express",19016,"\n3 AC - 735","Nadiad - Morning 8.47 AM","Dadar - 7.20 PM"],[],[],[],[null,null,null,null,null,null,null,null,null,"Family"],[],[],[null,null,null,null,null,null,null,"Bombay -- Nadiad "],[],[null,null,null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,null,null,"26th January 2027","Dee Garibrath",12216,"3 AC - 580","Bandra - Afternoon 12 PM","Nadiad - Evening 5.48 PM"],[null,null,null,null,null,null,null,"26th January 2027","Gujarat Mail",12901,"Sleeper - 310\n3 AC - 735","Dadar - Evening 9.40 PM","Nadiad - Early Morning 4.08 AM"],[],[],[null,null,null,null,null,null,null,"Nadiad -- Bombay"],[],[null,null,null,null,null,null,null,"Date","Train Name","Train No","Cost ","Departure time","Arrival time "],[null,null,null,null,null,null,null,"27th January","Gujarat Mail",12092,"3 AC - 785","Nadiad - Night of wedding 11.30 PM","Bandra - Morning 6.15 AM"],[null,null,null,null,null,null,null,"27th January","BVC BDTS SF Express",12972,"3 AC - 785","Nadiad - Post wedding 12.38 AM","Bandra - Morning 8.20 AM"],[null,null,null,null,null,null,null,"28th January 2027","Gujarat Superfast express",22954,"CC - 655","Nadiad - Morning 7.52 AM","Bandra - Evening 4.04 PM"],[null,null,null,null,null,null,null,"28th January 2027","Saurashtra express",19016,"\n3 AC - 735","Nadiad - Morning 8.47 AM","Dadar - 7.20 PM"],[null,null,null,null,null,null,null,"28th January 2027","MMCT Double Decker",12932,"CC-655","Nadiad - Morning 6.17 AM","Mumbai Central - 1.05 PM "],[],[],[],[],[],["Return on 28th for guests "],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],["Another Departure Option for family "]]},{"name":"Sheet1","rows":[[],[],[],[],[],[],[null,null,null,null,null,"tickets",null,"Bombay To Nadiad"],[],[null,null,null,null,null,"Sr. No","Travel Date","train No","Train name","Passenger Name",null,null,"Boarding ","Destination"],[null,null,null,null,null,1,46048,12216,"DEE Garibrath","Chetna praful bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,2,46048,12216,"DEE Garibrath","Harshil Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,3,46048,12216,"DEE Garibrath","Bhimji Damji Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,4,46048,12216,"DEE Garibrath","Saraswatiben Bhimji Bhanushali ",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,5,46048,12216,"DEE Garibrath","Harsh Praful Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,6,46048,12216,"DEE Garibrath","Mayuri Pratap Gajra ",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,7,46048,12216,"DEE Garibrath","Hemang Praful Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,8,46048,12216,"DEE Garibrath","Parvati Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,9,46048,12216,"DEE Garibrath","Nishtha Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,10,46048,12216,"DEE Garibrath","Mayaben Nainsi Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,11,46048,12216,"DEE Garibrath","Pratap Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,12,46048,12216,"DEE Garibrath","Hemlata Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,13,46048,12216,"DEE Garibrath","Jaykumar Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,14,46048,12216,"DEE Garibrath","Dipika Gajra",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,15,46048,12216,"DEE Garibrath","Jitendra Sambhulal Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,16,46048,12216,"DEE Garibrath","Shambhuram Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[],[],[null,null,null,null,null,"tickets",null,"Nadiad To Bombay "],[],[null,null,null,null,null,"Sr. No","Travel Date","train No","Train name","Passenger Name",null,null,"Boarding ","Destination"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Chetna praful bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Harshil Mahendra Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Parvati Mahendra Bhanushali",null,null,"Bandra","Nadiad/ Ahmedabad"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Bhimji Damji Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Saraswatiben Bhimji Bhanushali ",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Nishtha Mahendra Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Mayaben Nainsi Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Jitendra Sambhulal Bhanushali",null,null,"Nadiad","Mumbai Central"],[null,null,null,null,null,null,46050,22954,"Guj SF Express","Shambhuram Bhanushali",null,null,"Nadiad","Mumbai Central"]]},{"name":"Room Allotment 26th","rows":[["names","family","Room","needs extra bedding","Room No","comments"],["bhimu","Bhimji Bhai",1,1,1],["pratap","Vadala family"],["sambh bapa","Shambhu Bapa"],["jitu","Shambhu Bapa"],[],["avi","Vadala family",1,1,2],["mahesh","Vadala family"],["hari","Vadala family"],["dhamu","dhamu"],[],["kesar","Vadala family",1,0,3],["sari","Bhimji Bhai"],["maiya","Maiya fui"],[],["kalpana","Vadala family",1,1,4],["vasu","Vadala family"],["hema","Vadala family"],["anu ","Vadala family"],[],["chetna","Bhimji Bhai",1,0,5],["paru kaki","Bhimji Bhai"],["praful bhai","Bhimji Bhai"],[],["harsh","Bhimji Bhai",1,0,6],["mayuri","Bhimji Bhai"],[],["hemang","Bhimji Bhai",1,0,7],["nishtha","Bhimji Bhai"],["harshil","Bhimji Bhai"],[],["hari","Darshana Fui ",1,0,8],["harshita","Darshana Fui "],["pratham","Anita"],[],["bhakti","Anita",1,0,9],["hasti","Alpa fui"],["alpa fui","Alpa fui"],[],["bhabhu","Anita",1,0,10],["mahesh fua","Anita"],["kanti fua","Alpa fui"],[],[],["mayuri","Mayuri",1,1,11],["mayuri","Mayuri"],["mayuri","Mayuri"],["mayuri","Mayuri"],[],["raja","Raja",1,1,12],["jayshree","Raja"],["shlok","Raja"],["riya","Raja"],[],["dipesh","Dipesh",1,null,13],["shweta","Dipesh"],["meghji bhai","Dipesh"],[],["karan","Dipesh",1,null,14],["kajal","Dipesh"],["vidhi","Dipesh"],[],["rupal","Pradip",1,null,15],["ashish","Pradip"],["kashyap","Pradip"],[],["kamda fui","Raja",1,null,16],["pradip nana","Pradip"],["meeta kaki","Pradip"],[],["neeta mami","Shankar Bapa",1,1,17],["jayesh mama","Shankar Bapa"],["kapesh","Kalpesh kasturi"],["krishna","Kalpesh kasturi"],[],["masi","Jyoti",1,1,18],["masa","Jyoti"],["sumer ","Jyoti"],["janvi","Jyoti"],[],["sakshi","Sakshi, Deena",1,null,19],["sakshi","Sakshi, Deena"],[],["deena ","Sakshi, Deena",1,null,20],["deena ","Sakshi, Deena"],[],["pappu ","papu and bhilad",1,1,21],["pappu ","papu and bhilad"],["bhilad","papu and bhilad"],["bhilad","papu and bhilad"],[],[],["Daksha","Daksha",1,1,22],["Vimda","Vimda"],["mayu","Vimda"],["bangdu","Vimda"],[],[null,"Note: ","4 extra rooms",null,"23,24,25,26,27,28"]]},{"name":"Same Day leaving rooms - requir","rows":[["Vadtal Mandir","No of people","Rooms","Bedding required","Room no","Comments"],[],["Gamai",20,null,0,"5,6,7,8,9,10","No new room required as they arrive at 10 am on 27th, so they can use the room by bhimji family or any other family or rooms which move to wedding venue room at 7/8 am in the morning"],["Pary Nanana",8,null,0,"13,14","No new room required as they arrive at 10 am on 27th, so they can use the room by bhimji family or any other family or rooms which move to wedding venue room at 7/8 am in the morning"],[],["Sakrimasi",4,1,1,29],[],["Chandra & Suni",4,1,1,30],[],["Damji Bhai Valley",2,null,0,11,"No new room required as they arrive at 10 am on 27th, so they can use the room by bhimji family or any other family or rooms which move to wedding venue room at 7/8 am in the morning"],[],["Naresh Bhuj & dhamu",2,null,0,12,"No new room required as they arrive at 10 am on 27th, so they can use the room by bhimji family or any other family or rooms which move to wedding venue room at 7/8 am in the morning"]]},{"name":"Room Allotment 27th","rows":[["Wedding Venue",null,null,null,"Room no"],["Names","Family Name","Rooms","Extra Bedding",null,"Comments"],["bhimu","Bhimji Bhai",1,0,1],["sambh bapa","Shambhu Bapa"],["jitu","Shambhu Bapa"],["meghjibhai","Dipesh"],[],["maiya","Maiya fui",1,null,2],["sari","Bhimji Bhai"],["bhabho","Anita"],["mahesh","Anita"],[],["chetna","Bhimji Bhai",1,null,3],["paru kaki","Bhimji Bhai"],["praful bhai","Bhimji Bhai"],["nishtha","Bhimji Bhai"],["harshil","Bhimji Bhai"],[],["hari","Darshana Fui ",1,null,4],["harshita","Darshana Fui "],["harsh","Bhimji Bhai"],["mayuri","Bhimji Bhai"],[],["pratham","Anita",1,null,5],["bhakti","Anita"],["alpa fui","Alpa fui"],["kanti fua","Alpa fui"],["hasti","Alpa fui"],[],["dipesh","Dipesh",1,null,6],["shweta","Dipesh"],["karan","Dipesh"],["kajal","Dipesh"],["vidhi","Dipesh"],[],["Raja","Raja",1,null,7],["jayshree","Raja"],["riya","Raja"],["shlok","Raja"],["kamda fui","Raja"],[],["Mayuri","Mayuri",1,null,8],["Mayuri","Mayuri"],["Mayuri","Mayuri"],["Mayuri","Mayuri"],[],["laxmidas","Laxmidas",1,null,9,"Room of 2"],["laxmidas","Laxmidas"],[],["laxmidas","Laxmidas",1,null,10],["laxmidas","Laxmidas"],["laxmidas","Laxmidas"],["laxmidas","Laxmidas"],["laxmidas","Laxmidas"],["laxmidas","Laxmidas"],[],[],["Vadtal Mandir Stay"],[],["rupal","Pradip",1,null,15,"Stay in same room as they were staying on 26th"],["ashish","Pradip"],["kashyap","Pradip"],[],[],["pradip nana","Pradip",1,null,16,"Stay in same room as they were staying on 26th"],["meeta kaki","Pradip"],[],["Nilesh","Nilesh",1,1,101],["Nilesh","Nilesh"],["Nilesh","Nilesh"],["Nilesh","Nilesh"],[],["Daksha","Daksha",1,1,22,"Stay in same room as they were staying on 26th"],["Vimda","Vimda"],["mayu","Vimda"],["bangdu","Vimda"],[],["sakshi","Sakshi, Deena",1,null,19,"Stay in same room as they were staying on 26th"],["sakshi","Sakshi, Deena"],[],["deena ","Sakshi, Deena",1,null,20,"Stay in same room as they were staying on 26th"],["deena ","Sakshi, Deena"],[],["rupal","rupal, parul , dhammu family",1,null,102],["paru","rupal, parul , dhammu family"],["dhamu","dhamu"],[],["sureshmama","Sureshmama",1,null,103],["sureshmama","Sureshmama"],["dhiru","dhiru"]]}]}</script>
 <script>
 (() => {
   "use strict";
@@ -764,15 +698,18 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
   // ends a room; the Room column, filled on a room's first row, is how many rooms that group takes (normally 1), and a
   // group with it blank has no room yet. A heading row ("Wedding Venue" above the table, "Vadtal Mandir Stay" inside
   // it) says where the rooms below it are. The day comes from the tab's name.
+  const ROOM_NO = /room\s*no/i;
+  const numsIn = (t) => (String(t || "").match(/\d+/g) || []).map(Number);
   const placeOf = (t) => (/venue|banquet|\bhall\b|hotel|resort/i.test(t) ? "venue" : "vadtal");
   const YES = /^(1|yes|y|true|✓|✔)$/i;
   function parseAllot(R, hr, cells, out, sheetName) {
-    const C = { name: findCol(cells, /^names?$/i), fam: findCol(cells, /^famil/i), room: findCol(cells, /^rooms?\b/i),
-      extra: findCol(cells, /bedding|extra/i), note: findCol(cells, /comment|note|remark/i) };
+    const C = { name: findCol(cells, /^names?$/i), fam: findCol(cells, /^famil/i), room: cells.findIndex((c) => /^rooms?\b/i.test(c) && !ROOM_NO.test(c)),
+      extra: findCol(cells, /bedding|extra/i), note: findCol(cells, /comment|note|remark/i), num: findCol(cells, ROOM_NO) };
+    if (C.num < 0 && hr > 0) C.num = findCol((R[hr - 1] || []).map(norm), ROOM_NO);   // the 27th's tab has "Room no" on the row above
     const dm = norm(sheetName).match(/\b(2[5-8])(?:st|nd|rd|th)?\b/);
     let title = "";
-    for (let k = hr - 1; k >= Math.max(0, hr - 3) && !title; k--) { const f = (R[k] || []).map(norm).filter(Boolean); if (f.length === 1) title = f[0]; }
-    const rooms = [], pending = [];
+    for (let k = hr - 1; k >= Math.max(0, hr - 3) && !title; k--) { const f = (R[k] || []).map(norm).filter((c) => c && !ROOM_NO.test(c)); if (f.length === 1) title = f[0]; }
+    const rooms = [], pending = [], extras = [];
     let cur = null, blanks = 0, j = hr + 1, place = title ? placeOf(title) : "vadtal", section = title;
     const close = () => { if (cur && cur.people.length) (cur.n ? rooms : pending).push(cur); cur = null; };
     for (; j < R.length; j++) {
@@ -781,18 +718,21 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       if (!name && !fam && !rm && !ex && !note) { close(); if (++blanks >= 6) break; continue; }
       blanks = 0;
       if (/^total/i.test(name)) break;
+      // "Note: 4 extra rooms … 23,24,25,26,27,28": the rooms kept for Hemang's friends and the photographers
+      if (!name && /^note\b/i.test(fam)) { close(); extras.push(...numsIn(at(C.num) || rm)); continue; }
       if (name && !fam && !rm && !ex && /venue|vadtal|mandir|banquet|\bhall\b|hotel|\bstay\b/i.test(name)) { close(); section = name; place = placeOf(name); continue; }
       if (rm || !cur) {
         close();
         const k = /^\d+$/.test(rm) ? +rm : NaN;
-        cur = { n: k >= 1 && k <= 4 ? k : k === 0 || !rm ? 0 : 1, label: rm && !(k >= 0 && k <= 4) ? rm : "", extra: false, people: [], row: j + 1, place, section, note: "" };
+        cur = { n: k >= 1 && k <= 4 ? k : k === 0 || !rm ? 0 : 1, label: rm && !(k >= 0 && k <= 4) ? rm : "", extra: false, people: [], row: j + 1, place, section, note: "",
+          num: numsIn(at(C.num))[0] ?? null };
       }
       if (YES.test(ex)) cur.extra = true;
       if (note && !cur.note) cur.note = note;
       if (name || fam) cur.people.push({ name: name || "(no name)", family: fam });
     }
     close();
-    if (rooms.length || pending.length) out.allots.push({ day: dm ? +dm[1] : 26, sheet: norm(sheetName), rooms, pending });
+    if (rooms.length || pending.length) out.allots.push({ day: dm ? +dm[1] : 26, sheet: norm(sheetName), rooms, pending, extras });
     return j;
   }
 
@@ -801,7 +741,8 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
   // own: they use one the family leaves free when it moves to the venue.
   function parseDayUse(R, hr, cells, out, sheetName) {
     const C = { fam: findCol(cells, /famil|^names?$/i), n: findCol(cells, /people|guests/i), room: findCol(cells, /^rooms?\b/i),
-      extra: findCol(cells, /bedding|extra/i), note: findCol(cells, /comment|note|remark/i) };
+      extra: findCol(cells, /bedding|extra/i), note: findCol(cells, /comment|note|remark/i), num: findCol(cells, ROOM_NO) };
+    if (C.room === C.num) C.room = cells.findIndex((c) => /^rooms?\b/i.test(c) && !ROOM_NO.test(c));
     if (C.fam < 0) C.fam = [0, 1, 2, 3, 4, 5].find((k) => !Object.values(C).includes(k));    // its heading is the place ("Vadtal Mandir")
     const dm = norm(sheetName).match(/\b(2[5-8])(?:st|nd|rd|th)?\b/);
     const rows = [];
@@ -814,7 +755,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       if (/^total/i.test(fam)) break;
       const n = Number(at(C.n)), k = Number(at(C.room));
       rows.push({ family: fam, n: at(C.n) && Number.isFinite(n) ? n : null, rooms: at(C.room) && Number.isFinite(k) ? k : 0,
-        extra: YES.test(at(C.extra)), note: at(C.note), row: j + 1 });
+        extra: YES.test(at(C.extra)), note: at(C.note), row: j + 1, nums: numsIn(at(C.num)) });
     }
     if (rows.length) out.dayUse.push({ day: dm ? +dm[1] : 27, sheet: norm(sheetName), place: placeOf(cells[C.fam] || ""), rows });
     return j;
@@ -1255,40 +1196,6 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
   }
 
   function renderStatic() {
-    // tickets
-    const groups = new Map();
-    for (const t of D.tickets) {
-      const k = [t.dir, t.day, t.no, t.train].join("|");
-      if (!groups.has(k)) groups.set(k, { ...t, names: [], years: new Set() });
-      const g = groups.get(k);
-      g.names.push(t.name);
-      if (t.year != null) g.years.add(t.year);
-    }
-    $("#tix").replaceChildren(...(groups.size ? [...groups.values()].map((g) => {
-      const opt = D.trains.find((t) => t.no === g.no && t.dir === g.dir && t.depDay === g.day);
-      const times = opt ? `leaves ${opt.depAt} ${fmtTime(opt.depMin)}, reaches ${opt.arrAt} ${opt.arrDay !== opt.depDay ? fmtDay(opt.arrDay) + " " : ""}${fmtTime(opt.arrMin)}` : "";
-      const wrong = [...g.years].filter((y) => y !== YEAR);
-      return h("div", { id: `tickets-${g.no}-${g.day}` },
-        h("h3", null, `${g.dir} · ${g.train} ${g.no}`),
-        h("p", { class: "meta" }, [g.day != null ? fmtDay(g.day) : "date not set", plural(g.names.length, "passenger", "passengers"), times].filter(Boolean).join(" · ")),
-        wrong.length ? h("span", { class: "gt-badge" }, `Date typed with year ${wrong.join(", ")}`) : null,
-        h("ol", { class: "gt-names" }, g.names.map((n) => h("li", null, n))));
-    }) : [h("p", { class: "gt-empty" }, "No ticket list found in this workbook.")]));
-    // trains
-    const T = D.trains;
-    $("#trains-table").replaceChildren(
-      h("thead", null, h("tr", null, ["Direction", "Train", "Leaves", "Arrives", "Fare (₹)", "Tickets booked"].map((t, i) => h("th", { class: "plain" + (i === 5 ? " num" : "") }, t)))),
-      h("tbody", null, T.length ? T.map((t) => h("tr", null,
-        h("td", null, t.dir),
-        h("td", null, `${t.no} ${t.name}`),
-        h("td", null, t.depDay != null ? `${fmtDay(t.depDay)}, ${fmtTime(t.depMin)} · ${t.depAt}` : t.depAt),
-        h("td", null, t.arrDay != null ? `${fmtDay(t.arrDay)}, ${fmtTime(t.arrMin)} · ${t.arrAt}` : t.arrAt),
-        h("td", null, t.cost),
-        h("td", { class: "num" }, bookedOn(t) || "")))
-        : h("tr", null, h("td", { colspan: 6, class: "gt-empty" }, "No train tables found in this workbook."))),
-    );
-    // tasks
-    $("#tasks").replaceChildren(...(D.tasks.length ? D.tasks.map((t) => h("div", null, h("dt", null, t.task), h("dd", null, t.who))) : [h("p", { class: "gt-empty" }, "No task list found.")]));
     $("#src").textContent = SRC.live ? `Live from the RSVP sheet, as of ${SRC.saved}`
       : SRC.saved ? `From the RSVP tracker, ${SRC.saved}` : "From the RSVP tracker";
   }
@@ -1298,7 +1205,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     lastList = L;
     const shown = $("#showing");
     if (shown) shown.textContent = L.length === D.guests.length ? "" : `Showing ${fams(L.length)} · ${sum(L)} of ${sum(D.guests)} guests`;
-    renderTiles(L); renderBars(L); renderMovements(L); renderRooms(L); renderIssues(L); renderTable(L);
+    renderTiles(L); renderBars(L); renderMovements(L); renderTable(L);
   }
 
   function setData(parsed, src, keepFilters) {
@@ -1311,7 +1218,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     renderFilters(); renderStatic(); renderAll();
     if (typing) { const q = $("#q"); q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} }
     planDirty = true;
-    if (view === "plan") { renderBus(); renderPlan(); }
+    if (view === "plan") renderPlan();
   }
 
   let rt = 0, lastW = 0;
@@ -1321,7 +1228,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       const w = document.documentElement.clientWidth;
       if (w === lastW) return;
       lastW = w;
-      if (view === "guests") renderBars(lastList); else renderBus();
+      if (view === "guests") renderBars(lastList);
     }, 120);
   });
 
@@ -1344,7 +1251,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
     }
     tip.hidden = true;
-    if (plan) { renderBus(); if (planDirty) renderPlan(); }
+    if (plan) { if (planDirty) renderPlan(); }
     else if (moved) renderBars(lastList);
     if (id === "plan" || id === "guests") { if (moved) scrollTo(0, 0); }
     else if (target && moved) target.scrollIntoView();
@@ -1455,20 +1362,14 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       undatedOther.length ? `Also not counted: ${plural(sum(undatedOther), "guest", "guests")} whose travel and dates aren't known yet.` : "",
     ].filter(Boolean).join(" ");
   }
-  $("#bus-seats").addEventListener("input", (e) => {
-    const n = clampInt(e.target.value, 1, 200, null);
-    if (n != null && n !== seats) { seats = n; renderBus(); }
-  });
-
   /* ---------- rooms booked ---------- */
   // What's booked at Vadtal and the venue.
   const BLOCKS = [
-    { id: "vadtal-26", day: 26, place: "Swaminarayan Mandir, Vadtal", title: "Vadtal · night of 26 Jan", rooms: 10, beds: 4,
+    { id: "vadtal-26", day: 26, place: "Swaminarayan Mandir, Vadtal", title: "Vadtal · night of 26 Jan", rooms: 28, beds: 4,
       note: "Booked for the families arriving on the evening of the 26th; a room is yours for 24 hours from check-in. A room sleeps 3, or 4 with an extra bedding." },
-    { id: "vadtal-27", day: 27, place: "Swaminarayan Mandir, Vadtal", title: "Vadtal · night of 27 Jan", rooms: 32, beds: 4,
+    { id: "vadtal-27", day: 27, place: "Swaminarayan Mandir, Vadtal", title: "Vadtal · night of 27 Jan", rooms: 14, beds: 4,
       note: "For guests staying after the wedding. A room sleeps 3, or 4 with an extra bedding." },
-    { id: "venue-27", day: 27, place: "Wedding venue", title: "Venue rooms · 27 Jan only", rooms: 10, beds: 4, bedsByRoom: { 10: 2 },
-      held: { 10: "Photographers" }, canHold: true,
+    { id: "venue-27", day: 27, place: "Wedding venue", title: "Venue rooms · 27 Jan only", rooms: 10, beds: 4, bedsByRoom: { 9: 2 }, canHold: true,
       note: "Ready from 8 AM on the 27th, check-out 8–9 AM on the 28th. For the family moving over from Vadtal. A room sleeps 4, or 5 to 6 for one family; set “sleeps” on a room to match. Room 10 sleeps 2 and is held for the photographers." },
   ];
   const cfgOf = (b) => ({ ...b, bedsByRoom: { ...(b.bedsByRoom || {}) }, held: { ...(b.held || {}) } });
@@ -1807,38 +1708,57 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
 
   function board26(M) {
     const B = newBoard("26");
-    const gr = addGroup(B, "v26", "Vadtal · night of 26 Jan", `${plural(M.b26 ?? blockCfg("vadtal-26").rooms, "room", "rooms")} booked`, "Vadtal", true);
+    const gr = addGroup(B, "v26", "Vadtal · night of 26 Jan", "", "Vadtal", true);
     for (const r of M.AR) {
-      const room = addRoom(B, gr, { id: `r26-${r.no}`, no: r.no, label: r.n > 1 ? `Rooms ${r.no} (${r.n})` : `Room ${r.no}`, n: r.n, extra: r.extra, note: r.note });
+      const nm = r.num ?? r.no;
+      const room = addRoom(B, gr, { id: `r26-${r.no}`, no: r.no, label: r.n > 1 ? `Rooms ${nm} (${r.n})` : `Room ${nm}`, n: r.n, extra: r.extra, note: r.note });
       for (const p of r.people) addPerson(B, p, room.id);
     }
     for (const r of M.pend26) for (const p of r.people) addPerson(B, p, null, r.note);
-    topUp(B, M.N.night26);
+    addPlaceholders(B, gr, extrasOf(M));
     return B;
+  }
+
+  // The extra rooms (23–28 on the 26th's tab, kept for the 27th too): the photographers in the first, Hemang's friends
+  // split evenly over the rest. Named "Photographer 1", "Friend 1"… until the real names come (Hemang, 4 Dec), and red.
+  const PHOTOGRAPHERS = 2, EXTRA_ROOMS = [23, 24, 25, 26, 27, 28];
+  const extrasOf = (M) => (M.A26 && M.A26.extras && M.A26.extras.length ? M.A26.extras : EXTRA_ROOMS);
+  function addPlaceholders(B, gr, nos) {
+    if (!nos.length) return;
+    const fg = D.guests.find((g) => /hemang.*friend/i.test(g.family)) || null, nf = fg && !fg.guestsMissing ? fg.guests : 20;
+    const pf = { fam: "?photographers", famLabel: "Photographers", g: null }, ff = { fam: fg ? fg.family : "?hemang friends", famLabel: "Hemang's friends", g: fg };
+    const roomOf = (no, k) => addRoom(B, gr, { id: `x-${no}`, no, label: `Room ${no}`, extra: k > VADTAL.std, ph: true });
+    const seat = (room, f, name, k) => {
+      const id = `ph_${f.famLabel.replace(/\W+/g, "").toLowerCase()}_${k}`;
+      B.people.set(id, { id, name, g: f.g, fam: f.fam, famLabel: f.famLabel, un: false, ph: true, note: "" });
+      B.seed.set(id, room.id);
+    };
+    const [first, ...rest] = nos, r0 = roomOf(first, PHOTOGRAPHERS), split = rest.length ? splitOf(nf, rest.length) : [];
+    for (let i = 1; i <= PHOTOGRAPHERS; i++) seat(r0, pf, `Photographer ${i}`, i);
+    let k = 0;
+    rest.forEach((no, i) => { const r = roomOf(no, split[i]); for (let j = 0; j < split[i]; j++) { k++; seat(r, ff, `Friend ${k}`, k); } });
   }
 
   function board27(M) {
     const P = M.P27, B = newBoard("27");
-    const ven = addGroup(B, "ven", "Wedding venue", `${fmtTime(VENUE_OPEN)} on the 27th to the morning of the 28th`, "Venue", false);
+    const ven = addGroup(B, "ven", "Wedding venue · night of 27 Jan", "", "Venue", false);
     for (const r of P.ven) {
-      const room = addRoom(B, ven, { id: `v27-${r.no}`, no: r.no, label: r.nos.length > 1 ? `Rooms ${r.nos.join(", ")}` : `Room ${r.no}`, n: r.nos.length, R: VENUE, extra: r.extra, note: r.note });
+      const room = addRoom(B, ven, { id: `v27-${r.no}`, no: r.num ?? r.no, label: r.num != null ? `Room ${r.num}` : r.nos.length > 1 ? `Rooms ${r.nos.join(", ")}` : `Room ${r.no}`,
+        n: r.nos.length, R: VENUE, extra: r.extra, note: r.note });
       for (const p of r.people) addPerson(B, p, room.id);
     }
-    for (const no of P.spare) addRoom(B, ven, { id: `v27-${no}`, no, label: `Room ${no}`, R: VENUE, sub: "free" });
-    for (const x of P.held) addRoom(B, ven, { id: `v27-${x.no}`, no: x.no, label: `Room ${x.no}`, R: VENUE, held: x.label === "Photographers" ? "For the photographers" : `Held: ${x.label}` });
     ven.rooms.sort((a, b) => a.no - b.no);
-    const vad = addGroup(B, "v27", "Vadtal · night of 27 Jan", `${plural(M.b27 ?? blockCfg("vadtal-27").rooms, "room", "rooms")} booked`, "Vadtal", true);
+    const vad = addGroup(B, "v27", "Vadtal · night of 27 Jan", "", "Vadtal", true);
     let k = 0;
     for (const r of P.vad) {
-      const label = r.from26 ? `Room ${r.from26}` : `New room ${++k}${r.n > 1 ? ` (${r.n})` : ""}`;
+      const label = r.num != null ? `Room ${r.num}` : r.from26 ? `Room ${r.from26}` : `New room ${++k}${r.n > 1 ? ` (${r.n})` : ""}`;
       // a kept room is known by its number on the 26th, so a move into it holds when the tab's rows are reordered
       const id = r.from26 && !B.rooms.has(`d27-r${r.from26}`) ? `d27-r${r.from26}` : `d27-${r.no}`;
-      const room = addRoom(B, vad, { id, from26: r.from26, label, n: r.n, extra: r.extra, sub: r.from26 ? "same room as the 26th" : "",
-        note: r.note && !(r.from26 && SAME_ROOM.test(r.note)) ? r.note : "" });
+      const room = addRoom(B, vad, { id, from26: r.from26, label, n: r.n, extra: r.extra, note: "" });
       for (const p of r.people) addPerson(B, p, room.id);
     }
     for (const r of P.pend) for (const p of r.people) addPerson(B, p, null, r.note);
-    topUp(B, M.N.night27);
+    addPlaceholders(B, vad, extrasOf(M));
     return B;
   }
 
@@ -1853,6 +1773,19 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
       else for (const g of r.gs) { const k = g.guestsMissing ? (r.gs.length === 1 && r.n ? r.n : 1) : g.guests; for (let i = 0; i < k; i++) ids.push(addGuest(B, g, g.family, null, r.note)); }
       return ids;
     };
+    if (M.DAY.some((r) => r.nums && r.nums.length)) {
+      const gr = addGroup(B, "day", "Vadtal · 27 Jan, day", "", "Vadtal", false), at = new Map();
+      const roomOf = (no) => { if (!at.has(no)) at.set(no, addRoom(B, gr, { id: `dn-${no}`, no, label: `Room ${no}`, R: DAY_ROOM })); return at.get(no); };
+      for (const r of M.DAY) {
+        const ids = chipsOf(r), nos = r.nums || [];
+        if (!nos.length) continue;   // no room number: not in a room yet
+        const split = splitOf(ids.length, nos.length);
+        let i = 0;
+        nos.forEach((no, k) => { const x = roomOf(no); if (r.extra) x.extra = true; for (let j = 0; j < split[k]; j++) B.seed.set(ids[i++], x.id); });
+      }
+      gr.rooms.sort((a, b) => a.no - b.no);
+      return B;
+    }
     if (own.length) {
       const gr = addGroup(B, "own", "A room of their own", "from arrival, out of the 27th's booking", "Vadtal", false);
       own.forEach((r, i) => {
@@ -2002,9 +1935,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     days.hidden = views.length < 2;
     days.replaceChildren(...views.map(([k, label]) => h("button", { type: "button", "aria-pressed": String(alDay === k), "data-k": `day:${k}`,
       onclick: () => { if (alDay !== k) { alDay = k; bsel = null; hl = null; bdMsg = null; confirmReset = null; alShow = null; renderAllot(M); } } }, label)));
-    if (alDay === "26") sum26(M, B); else if (alDay === "day") sumDay(M, B); else sum27(M, B);
     renderLegend(M, B, edit);
-    renderKey(M, B);
     renderBoardMsg(B, edit);
     renderGrid(M, B, edit);
     renderChanges(BS, edit);
@@ -2058,44 +1989,20 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
 
   // Every family on the board: how many are in a room, problems first. Tap one to light up its rooms.
   function renderLegend(M, B, edit) {
-    const FU = M.FU || new Map(), by = new Map();
+    const by = new Map();
     for (const p of B.people.values()) {
-      if (!by.has(p.fam)) by.set(p.fam, { fam: p.fam, g: p.g, label: p.famLabel, n: 0, tray: 0, ids: [], rooms: [] });
-      const x = by.get(p.fam), r = B.at.get(p.id);
-      x.n++; x.ids.push(p.id);
-      if (!r) x.tray++; else if (!x.rooms.includes(r)) x.rooms.push(r);
+      if (!by.has(p.fam)) by.set(p.fam, { fam: p.fam, label: p.famLabel, n: 0, tray: 0, ph: !!p.ph });
+      const x = by.get(p.fam);
+      x.n++;
+      if (!B.at.get(p.id)) x.tray++;
     }
-    const xs = [...by.values()].map((x) => {
-      const g = x.g;
-      let st = "ok", why = "";
-      if (x.tray) { st = "bad"; why = x.tray === x.n ? "not in a room yet" : `${x.tray} not in a room yet`; }
-      else if (!g) { st = "warn"; why = "not a family in the RSVP sheet"; }
-      else if (!B.expect.has(g.family)) { st = "warn"; why = "the RSVP sheet's dates don't have them here"; }
-      else if (g.guestsMissing) { st = "warn"; why = "no guest count in the RSVP sheet"; }
-      else if (x.n > g.guests) { st = "warn"; why = `${x.n} here, ${g.guests} in the RSVP sheet`; }
-      return { ...x, st, why, fu: !!(g && FU.has(g.family)) };
-    });
-    const rank = { bad: 0, warn: 1, ok: 2 };
-    xs.sort((a, b) => rank[a.st] - rank[b.st] || b.fu - a.fu || a.label.localeCompare(b.label));
+    const xs = [...by.values()].sort((a, b) => (b.tray > 0) - (a.tray > 0) || a.label.localeCompare(b.label));
     if (hl && !by.has(hl.fam)) hl = null;
-    const item = (x) => h("button", { type: "button", class: "bd-lg " + x.st, "data-k": `lg:${x.fam}`, "aria-pressed": String(!!hl && hl.fam === x.fam), style: `--fh:${hueOf(x.fam)}`,
+    fill("#allot-fams", h("div", { class: "bd-legend" }, xs.map((x) => h("button", { type: "button", class: "bd-lg" + (x.ph ? " ph" : x.tray ? " bad" : ""),
+      "data-k": `lg:${x.fam}`, "aria-pressed": String(!!hl && hl.fam === x.fam), style: `--fh:${hueOf(x.fam)}`,
       onclick: () => { hl = hl && hl.fam === x.fam ? null : { view: B.view, fam: x.fam }; renderAllot(ALM); } },
       h("span", { class: "sw", "aria-hidden": "true" }), h("span", { class: "nm" }, x.label),
-      h("span", { class: "ct" }, x.tray ? `${x.n - x.tray} of ${x.n}` : x.n),
-      x.fu ? h("span", { class: "fu-tag" }, "follow up") : null,
-      x.why ? h("small", null, x.why) : null);
-    const bad = xs.filter((x) => x.st !== "ok"), ok = xs.filter((x) => x.st === "ok"), placed = B.people.size - B.tray.length;
-    const x = hl ? by.get(hl.fam) : null;
-    fill("#allot-fams",
-      h("h3", null, "Families", h("small", null, ` · ${fams(xs.length)}, ${placed} of ${plural(B.people.size, "person", "people")} in a room`)),
-      bad.length ? h("div", { class: "bd-legend" }, bad.map(item)) : null,
-      ok.length ? ((det) => { det.addEventListener("toggle", () => { foldLg = det.open; }); return det; })(h("details", { class: "bd-ok", open: foldLg || !bad.length ? true : null },
-        h("summary", null, `${bad.length ? "The rest are all in a room" : "All in a room"} · ${fams(ok.length)}`), h("div", { class: "bd-legend" }, ok.map(item)))) : null,
-      x ? h("div", { class: "bd-hl", style: `--fh:${hueOf(x.fam)}` }, h("span", { class: "sw", "aria-hidden": "true" }),
-        h("span", null, h("b", null, x.label), `: ${x.rooms.length ? andJoin(x.rooms.map((r) => B.rooms.get(r).label)) : "no room"}${x.tray ? `${x.rooms.length ? ", and" : ";"} ${x.tray} not in a room yet` : ""}.`),
-        edit ? h("button", { type: "button", class: "pl-btn", "data-k": "hl:pick", onclick: () => { bsel = { view: B.view, ids: new Set(x.ids) }; renderAllot(ALM); } }, `Pick all ${x.n}`) : null,
-        x.g ? h("button", { type: "button", class: "pl-btn", "aria-haspopup": "dialog", onclick: () => openFamily(x.g) }, "See their card") : null,
-        h("button", { type: "button", class: "pl-btn", "data-k": "hl:off", onclick: () => { hl = null; renderAllot(ALM); } }, "Show everyone")) : null);
+      h("span", { class: "ct" }, x.tray ? `${x.n - x.tray} of ${x.n}` : x.n)))));
   }
   let foldLg = false;
 
@@ -2127,16 +2034,16 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     return [...by.values()].map((xs) => {
       const p0 = xs[0], fu = !!(p0.g && FU.has(p0.g.family)), all = edit && xs.every((p) => sel.has(p.id));
       const notes = tray ? [...new Set(xs.map((p) => p.note).filter(Boolean))] : [];
-      return h("div", { class: "bd-fam" + (p0.g ? "" : " nofam") + (hf && hf !== p0.fam ? " dim" : ""), style: `--fh:${hueOf(p0.fam)}` },
+      return h("div", { class: "bd-fam" + (p0.g || p0.ph ? "" : " nofam") + (hf && hf !== p0.fam ? " dim" : ""), style: `--fh:${hueOf(p0.fam)}` },
         h("button", { type: "button", class: "bd-fh", "data-k": `f:${B.at.get(p0.id) || "tray"}:${p0.fam}`, "aria-pressed": edit ? String(all) : null,
           "aria-haspopup": edit || !p0.g ? null : "dialog", disabled: !edit && !p0.g ? true : null,
           title: edit ? `Pick ${xs.length === 1 ? "them" : `all ${xs.length}`} to move` : null,
           onclick: () => (edit ? toggleSel(B, xs.map((p) => p.id)) : openFamily(p0.g)) },
           h("span", { class: "nm" }, p0.famLabel), fu ? h("span", { class: "fu-mark", title: "To follow up: not confirmed yet" }, "!") : null,
-          !p0.g ? h("small", null, "not in the RSVP sheet") : null),
+          !p0.g && !p0.ph ? h("small", null, "not in the RSVP sheet") : null),
         h("div", { class: "bd-chips" }, xs.map((p) => {
           const moved = B.moved.has(p.id);
-          return h("button", { type: "button", class: "bd-chip" + (p.un ? " un" : "") + (moved ? " moved" : ""), "data-k": `p:${p.id}`,
+          return h("button", { type: "button", class: "bd-chip" + (p.un ? " un" : "") + (p.ph ? " ph" : "") + (moved ? " moved" : ""), "data-k": `p:${p.id}`,
             "aria-pressed": edit ? String(sel.has(p.id)) : null, disabled: edit ? null : true, draggable: edit ? "true" : null,
             title: moved ? `Moved: the tab has them in ${seatName(B, B.seed.get(p.id))}` : null,
             ondragstart: (e) => startDrag(e, B, p.id), ondragend: endDrag, onclick: () => toggleSel(B, [p.id]) }, p.name);
@@ -2152,32 +2059,29 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     const toBtn = (room, text) => h("button", { type: "button", class: "bd-to", "data-k": `to:${room || "tray"}`, onclick: () => moveTo(B, [...sel], room) }, text);
     const tile = (room) => {
       const ps = B.inRoom.get(room.id), k = ps.length, cap = room.n * room.R.max, std = room.n * room.R.std;
-      const over = k > cap, needBed = !over && !room.extra && k > std, st = B.view === "26" ? roomSt(M, B, room) : null;
+      const over = k > cap, needBed = !over && !room.extra && k > std, st = null;
       const lit = !hf || ps.some((p) => p.fam === hf);
-      return h("article", { class: `al-room bd-room${st ? " " + stCls(st) : ""}${room.held ? " held" : ""}${over ? " over" : ""}${lit ? "" : " dim"}`,
+      return h("article", { class: `al-room bd-room${room.ph ? " ph" : ""}${room.held ? " held" : ""}${over ? " over" : ""}${lit ? "" : " dim"}`,
         "aria-label": seatName(B, room.id), ...(edit && !room.held ? dropAt(B, room.id) : {}) },
         h("div", { class: "al-head" }, h("b", null, room.label, room.sub ? h("small", null, room.sub) : null),
           room.held ? null : h("span", { class: over ? "bad" : needBed ? "warn" : null }, `${k} of ${room.extra || over || needBed ? cap : std}${room.extra ? " · extra bed" : ""}`)),
         room.held ? h("p", { class: "al-none" }, room.held)
           : k ? h("div", { class: "bd-fams" }, famGroups(B, ps, edit, sel, hf, FU, false)) : h("p", { class: "al-none" }, room.sub === "free" ? "Free" : "Empty"),
-        over ? h("p", { class: "bd-warn bad" }, `Too full: ${room.n > 1 ? `${room.n} rooms take` : "a room takes"} ${cap} at most.`)
-          : needBed ? h("p", { class: "bd-warn" }, "Needs an extra bedding.") : null,
-        room.note ? h("p", { class: "al-note" }, `“${room.note}”`) : null,
-        st ? h("div", { class: "al-st " + stCls(st) }, h("span", { class: "al-dot " + stCls(st) }), AL_ST[st].label) : null,
+        over ? h("p", { class: "bd-warn bad" }, `Too full: ${room.n > 1 ? `${room.n} rooms take` : "a room takes"} ${cap} at most.`) : null,
         edit && !room.held && target(room.id) ? toBtn(room.id, `Move ${sel.size} here`) : null);
     };
     const newTile = (gr) => {
       const k = Math.max(0, ...gr.rooms.filter((r) => r.isNew).map((r) => r.k)) + 1, id = `n-${gr.key}-${k}`;
       return h("article", { class: "al-room bd-room bd-new", "aria-label": `Another room, ${gr.title}`, ...dropAt(B, id) },
         h("div", { class: "al-head" }, h("b", null, "Another room")),
-        h("p", { class: "al-none" }, moving ? "A new room for the people you picked." : "Drag people here, or pick them and tap Move here, to give them a room of their own."),
+        h("p", { class: "al-none" }, "A new room for the people you picked."),
         moving && k <= 99 ? toBtn(id, `Move ${sel.size} here`) : null);
     };
     const groups = B.groups.map((gr) => {
       let rooms = gr.rooms;
       if (B.view === "26" && alShow) rooms = rooms.filter((r) => roomSt(M, B, r) === alShow);
       const tiles = rooms.map(tile);
-      if (gr.newRoom && edit && !alShow) tiles.push(newTile(gr));
+      if (gr.newRoom && edit && !alShow && moving) tiles.push(newTile(gr));
       if (!tiles.length) return null;
       return h("div", { class: "al-group" }, h("h3", { class: "al-gh" }, gr.title, h("small", null, [gr.sub, plural(headsIn(B, rooms), "person", "people")].filter(Boolean).join(" · "))),
         h("div", { class: "al-grid" }, tiles));
@@ -2185,10 +2089,9 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     const ps = B.tray;
     const tray = ps.length || moving ? h("article", { class: "al-room bd-room bd-tray" + (ps.length ? " bad" : ""), "aria-label": "Not in a room yet", ...(edit ? dropAt(B, null) : {}) },
       h("div", { class: "al-head" }, h("b", null, "Not in a room yet"), h("span", { class: ps.length ? "bad" : null }, ps.length ? plural(ps.length, "person", "people") : "")),
-      ps.length ? h("p", { class: "al-none" }, "On the tab with no room, or here that night by the RSVP sheet but not on the tab (the “guest” chips).") : h("p", { class: "al-none" }, "Everyone is in a room."),
       ps.length ? h("div", { class: "bd-fams" }, famGroups(B, ps, edit, sel, hf, FU, true)) : null,
       edit && target(null) ? toBtn(null, `Take ${sel.size} out of their room`) : null)
-      : h("p", { class: "bd-all" }, stPill({ cls: "ok", ic: "✓", text: "Everyone is in a room" }));
+      : null;
     fill("#allot-grid", tray, groups);
   }
 
@@ -2199,7 +2102,7 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     const local = store.mode === "local";
     const status = h("p", { class: "pl-save" + (store.err || store.note ? " err" : "") }, local && !store.err
       ? "Moves are saved in this browser only, so nobody else sees them. Copy the list and update the sheet's tab to share them." : saveText());
-    if (!total && !stale.length) { fill("#allot-changes", edit || store.mode !== "local" ? status : null); return; }
+    if (!total && !stale.length) { fill("#allot-changes"); return; }
     const lines = [];
     const blocks = views.map(([k, label]) => {
       const B = BS[k], ids = [...B.moved];
@@ -2271,11 +2174,12 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
   }
 
   // Families to chase (Hemang, 3 Dec: "i will follow up w them tomorrow"): not confirmed in the RSVP sheet — no dates,
-  // no answer to "Stay required", or no guest count. A family that said no stay and is on no tab is left out.
+  // no answer to "Stay required", or no guest count. A family that said no stay is left out, even when a tab lists them
+  // (Hemang, 4 Dec: Damji Bhai Valley and Naresh Bhuj & dhamu come and go the same day, "STAY is not required").
   function followUps(M) {
     const out = new Map();
     for (const g of D.guests) {
-      if (g.stay === "No" && !M.P.has(g.family)) continue;
+      if (g.stay === "No") continue;
       const why = [];
       if (g.inDay == null && g.outDay == null) why.push("no arrival or leaving date");
       else if (g.inDay == null) why.push("no arrival date");
@@ -2502,7 +2406,11 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     if (!D) return;
     if (drag) { dragPending = true; return; }   // not mid-drag: the room would vanish from under the pointer
     planDirty = false;
-    renderNeed();
+    const M = tabModel();
+    M.D = D;
+    M.FU = followUps(M);
+    ALM = M;
+    renderAllot(M);
   }
 
   /* ---------- room board: where the moves are kept ---------- */

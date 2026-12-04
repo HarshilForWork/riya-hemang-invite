@@ -196,7 +196,23 @@ name, travel and room. Moves on the room board are saved only in that phone's br
     ("rooms booked"): 10 Vadtal rooms on the 26th, 32 on the 27th, 10 venue rooms.
   - A **red "To follow up" note** (`#follow`) opens the plan view. It lists families still to confirm: no arrival or
     leaving date, "Stay required" not filled in, or no guest count, with travel not known or car not confirmed added
-    (`followUps`). Families who said no stay are left out unless a room tab has them. They get a red ! on the board.
+    (`followUps`). Families who said no stay ("Stay Required: No") are always left out, even when a room tab lists them (4 Dec: Damji Bhai Valley and Naresh Bhuj & dhamu come and go the same day). They get a red ! on the board.
+- **Clutter removed, final counts (4 Dec 2026).** Hemang: "now that everything is finalized… remove all the clutter… no other
+  text". Much of the above is gone from the page; the code for it is still in `template.html` but nothing calls it.
+  - **Guests & travel** is now the filters, the tiles, the arriving/leaving chart with its list, and the families table
+    (open, sortable). Removed: "Rooms and nights", "Needs a look", "Tickets booked", "Train options", the captions, and
+    the source line in the header (still in the page, hidden).
+  - **Rooms** (the tab was "Rooms & bus planner") is only the room board: the day switcher, one button per family (tap to
+    light up its rooms), and the rooms. Removed: the follow-up note, "Rooms to book", "Is everyone in a room?", the bus,
+    the board's summaries, checks and key, room notes and "what happens on the 27th" labels, the "Another room" tile
+    (it shows only while people are picked), and the "Everyone is in a room" line. Moving people still works the same.
+  - **Room numbers come from the tabs' "Room No" / "Room no" column** (the 27th's sits on the row above its header), so
+    the rooms read 1–22, 101–103 and the venue's 1–10, as in the sheet. The same-day tab's "Room no" column places each
+    family (Gamai over 5–10, evenly). The "guest" chips that topped families up to the RSVP count are gone: the tabs are the record.
+  - **Extra rooms, in red:** the 26th tab's "Note: … 23,24,25,26,27,28" row lists them, on both nights. Room 23 has
+    Photographer 1–2 (`PHOTOGRAPHERS = 2`); Hemang's friends (the "Hemang friend" count, 20) are Friend 1–20, split evenly
+    over the other rooms. They're placeholders until the names come.
+  - Bookings in the config now match the final plan: Vadtal 28 rooms on the 26th, 14 on the 27th; venue 10, none held.
 
 ## Repo, hosting, preview
 
