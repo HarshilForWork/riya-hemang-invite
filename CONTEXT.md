@@ -116,7 +116,8 @@ name, travel and room. Moves on the room board are saved only in that phone's br
 - **Live data (2 Dec 2026):** on open, the page asks `/api/travel` (`api/travel.py`, a Vercel Python function, stdlib only)
   for the tracker's rows. The function downloads the sheet named by `SHEET_URL` in that file (or the `TRAVEL_SHEET_URL`
   env var) as .xlsx and drops the ticket list's Sex/Age columns. Vercel's CDN caches each answer for 60 s, so sheet edits
-  show within about a minute; the page asks again when it comes back to the screen. If the call fails (no sheet linked,
+  show within a minute or two; the page asks again when it comes back to the screen, and (3 Dec 2026) once a minute while
+  it stays open, skipping a check while people are picked to move, a drag is on, or a family's details are open. If the call fails (no sheet linked,
   sheet not shared "Anyone with the link", offline), the page keeps the copy built into it and says "From the RSVP
   tracker, saved <date>" instead of "Live from the RSVP sheet". The sheet link stays in the private repo, never in the page.
 - Locally: `python tools/serve.py 5182 --sheet "<sheet link or .xlsx path>"` runs `/api/travel` too.

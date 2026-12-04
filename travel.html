@@ -2707,6 +2707,12 @@ button.gt-tile[aria-pressed="true"] .l { color: var(--accent); font-weight: 600;
     } catch (e) { /* offline, or not on the site: keep what's showing */ }
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - liveAt > 60000) loadLive(); });
+  // While the page is open on screen, check the sheet once a minute too, so edits show without a reload. Not in the
+  // middle of a move (people picked, a drag) or with a family's details open, so nothing jumps under the finger.
+  setInterval(() => {
+    if (document.hidden || bsel || drag || sheet.open || Date.now() - liveAt < 55000) return;
+    loadLive();
+  }, 60000);
 
   setData(parseWorkbook(SEED.sheets), { file: SEED.file, saved: SEED.saved ? `saved ${SEED.saved}` : "" });
   lastW = document.documentElement.clientWidth;
